@@ -1,0 +1,41 @@
+# Python / Backend
+.venv/
+venv/
+env/
+**/__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Node / Next.js Frontend
+frontend/node_modules/
+frontend/.next/
+frontend/out/
+frontend/build/
+frontend/.vercel/
+frontend/*.tsbuildinfo
+frontend/next-env.d.ts
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+
+# Environment & Secrets
+.env
+.env.*
+!.env.example
+
+# Large Raw Training Datasets (>140 MB total; pre-trained models in backend/models/ are tracked)
+backend/data/malicious_phish.csv
+backend/data/phishing_site_urls.csv
+backend/data/PhiUSIIL_Phishing_URL_Dataset.csv
+backend/data/phiusiil.zip
+
+# OS & Editor Junk
+.DS_Store
+Thumbs.db
+*.tmp
+*.log
+~$*
