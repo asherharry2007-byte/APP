@@ -131,6 +131,52 @@ export default function ArchitectureComparison() {
           ))}
         </div>
       </div>
+
+      {/* ReviewShield AI & Store Intelligence Pipeline */}
+      <div className="rounded-2xl border border-indigo-500/30 bg-slate-900/60 p-6">
+        <h2 className="text-lg font-semibold text-white flex items-center gap-2 mb-2">
+          <Cpu className="h-5 w-5 text-indigo-400" />
+          ReviewShield AI &amp; Store Intelligence Pipeline (Integrated)
+        </h2>
+        <p className="text-xs text-slate-400 mb-5">
+          Four-stage e-commerce trust pipeline fused directly with PhishLens domain verification and exposed via both this dashboard and the Chrome extension.
+        </p>
+
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-3 items-stretch">
+          {[
+            {
+              step: "Stage 1: Multilingual NLP",
+              desc: "Calibrated TF-IDF (1–2 n-grams) + L2 Logistic Regression trained on DeRev2018 with live Hindi & Kannada translation and SHAP token attribution.",
+              color: "border-indigo-500/40 bg-indigo-950/25",
+            },
+            {
+              step: "Stage 2: AI & PR Surge Filter",
+              desc: "Detects LLM-prompted reviews via sentence burstiness/buzzwords and exposes PR-agency mass-positive template surges.",
+              color: "border-purple-500/40 bg-purple-950/25",
+            },
+            {
+              step: "Stage 3: Collusion Graph",
+              desc: "NetworkX bipartite Product–Reviewer graph + cosine similarity (≥ 0.72) exposing bridge accounts across scanned listings.",
+              color: "border-rose-500/40 bg-rose-950/25",
+            },
+            {
+              step: "Stage 4: PhishLens + Price",
+              desc: "PhishLens URL/Tranco/OpenPhish/Brand-Spoof storefront guard paired with cross-store price comparison and live AI shopping copilot.",
+              color: "border-emerald-500/40 bg-emerald-950/25",
+            },
+          ].map((card, i) => (
+            <div key={card.step} className="flex items-center gap-2">
+              <div className={`flex-1 h-full rounded-xl border p-4 ${card.color}`}>
+                <p className="text-xs font-bold text-white mb-1">{card.step}</p>
+                <p className="text-xs text-slate-300 leading-relaxed">{card.desc}</p>
+              </div>
+              {i < 3 && (
+                <ArrowRight className="hidden md:block h-4 w-4 text-slate-500 shrink-0" />
+              )}
+            </div>
+          ))}
+        </div>
+      </div>
     </div>
   );
 }

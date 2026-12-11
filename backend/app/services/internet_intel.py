@@ -240,8 +240,11 @@ def resolve_official_domains_live(org_name: str) -> dict[str, Any]:
 
     # 1. Wikidata API (structured official website property P856)
     search_terms = [query]
-    first_word = query.split()[0] if " " in query else ""
-    if first_word and len(first_word) >= 3:
+    spaced = re.sub(r"([a-z])([A-Z])", r"\1 \2", query)
+    if spaced != query:
+        search_terms.append(spaced)
+    first_word = spaced.split()[0] if " " in spaced else ""
+    if first_word and len(first_word) >= 3 and first_word not in search_terms:
         search_terms.append(first_word)
 
     try:

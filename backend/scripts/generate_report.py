@@ -1,4 +1,4 @@
-"""Generate complete academic Project Report / White Paper in both DOCX and PDF formats."""
+"""Generate the Unified TrustLens (PhishLens + ReviewShield) Academic Project Report in DOCX and PDF."""
 
 from __future__ import annotations
 
@@ -11,6 +11,7 @@ from docx.enum.text import WD_ALIGN_PARAGRAPH
 from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
 from docx.shared import Inches, Pt, RGBColor
+from PIL import Image as PILImage
 from reportlab.lib import colors as rl_colors
 from reportlab.lib.enums import TA_CENTER, TA_JUSTIFY, TA_LEFT
 from reportlab.lib.pagesizes import A4
@@ -36,124 +37,76 @@ DOCS_DIR.mkdir(parents=True, exist_ok=True)
 
 METRICS = json.loads((REPORTS_DIR / "evaluation_metrics.json").read_text(encoding="utf-8"))
 
-PROJECT_TITLE = "PhishLens: Multimodal Phishing & Visual Brand-Spoofing Detection Platform"
-COURSE_LINE = "Application Development (APP) Mini Project Report"
+PROJECT_TITLE = "TrustLens: Unified Multimodal Phishing, Brand-Spoofing & Review Integrity Platform"
+PROJECT_SUBTITLE = "Integrating PhishLens Web Security & ReviewShield AI Store Intelligence"
+COURSE_LINE = "Application Development (APP) Unified Project Report"
 COLLEGE = "B.M.S. College of Engineering"
 SUB_INST = "(An Autonomous Institute, Affiliated to VTU, Belagavi)"
 DEPT = "Department of Machine Learning (AI & ML)"
 SEM_SEC = "3rd Semester, Section A"
+
 STUDENTS = [
-    ("Preetham S J", "1BM26AI441-T"),
-    ("Kaushal BM", "1BF25AI061"),
+    ("Preetham S J", "1BM26AI441-T", "AIML", SEM_SEC),
+    ("Kaushal BM", "1BF25AI061", "AIML", SEM_SEC),
+    ("Aashutosh Kumar Sah", "1BF25AI003", "AIML", SEM_SEC),
+    ("Alok Kumar Jaiswal", "1BF25AI017", "AIML", SEM_SEC),
 ]
 
-# 10 verified peer-reviewed papers + dataset/reputation papers
+ABBREVIATIONS = [
+    ("AI / XAI", "Artificial Intelligence / Explainable Artificial Intelligence"),
+    ("API", "Application Programming Interface (FastAPI / REST)"),
+    ("CORS / PNA", "Cross-Origin Resource Sharing / Private Network Access"),
+    ("DNSBL", "Domain Name System Blocklist (Spamhaus DBL, SURBL)"),
+    ("DOM", "Document Object Model"),
+    ("FPR / ROC-AUC", "False Positive Rate / Receiver Operating Characteristic Area Under Curve"),
+    ("HistGBM", "Histogram-based Gradient Boosting Classifier"),
+    ("LR / SVM / RF", "Logistic Regression / Support Vector Machine / Random Forest"),
+    ("MV3", "Chrome Extension Manifest Version 3"),
+    ("OCR / QR", "Optical Character Recognition (RapidOCR) / Quick Response Code"),
+    ("pHash / dHash", "Perceptual Image Hash / Difference Image Hash"),
+    ("RDAP / TLS", "Registration Data Access Protocol / Transport Layer Security"),
+    ("SDG", "United Nations Sustainable Development Goals (SDG 9, SDG 12, SDG 16)"),
+    ("SHAP", "SHapley Additive exPlanations"),
+    ("SPA / WAF", "Single-Page Application / Web Application Firewall"),
+    ("SSRF", "Server-Side Request Forgery"),
+    ("TF-IDF", "Term Frequency–Inverse Document Frequency"),
+]
+
+SDG_PROFILE = [
+    ["Project Name", "TrustLens (Unified PhishLens × ReviewShield Platform)"],
+    ["Overview", "A unified multimodal cybersecurity and e-commerce trust platform that detects zero-day phishing websites, cloned login UIs, deceptive/PR-agency product reviews, AI-prompted review spam, and fraudulent storefronts in real time."],
+    ["PhishLens Core Technologies", "34-feature URL lexical + char 3–5 n-gram ML, leak-free 29-feature DOM analysis with WAF/SPA fallback, live threat feeds (OpenPhish, Spamhaus DBL, SURBL, PhishStats), Tranco Top-1M & RDAP age lookup, live Wikidata P856 / DuckDuckGo brand verification, Spatial OCR + QR decoding, and headless Edge visual diffing."],
+    ["ReviewShield Core Technologies", "Calibrated TF-IDF (1–2 n-grams) + L2 Logistic Regression (DeRev2018), AI-authorship stylometric scorer, SHAP LinearExplainer token attribution, NetworkX bipartite Product–Reviewer collusion graph & TF-IDF cosine similarity (>= 0.72), PR surge detector, multilingual Hindi/Kannada/English translation, PhishLens-backed storefront guard, price advisor, and Chrome MV3 extension with floating Shadow-DOM copilot."],
+    ["SDG 9 Alignment", "Industry, Innovation and Infrastructure — Strengthens resilient digital infrastructure and online marketplaces through real-time, explainable AI-driven cybersecurity and trust verification."],
+    ["SDG 12 Alignment", "Responsible Consumption and Production — Protects consumers from deceptive PR campaigns, manipulated product ratings, and counterfeit/scam storefronts while guiding shoppers to verified retailers."],
+    ["SDG 16 Alignment", "Peace, Justice and Strong Institutions — Combats cybercrime, credential theft, brand impersonation, and online financial/e-commerce fraud without opaque blacklists."],
+    ["Real-World Impact", "Eliminates blocklist latency and hardcoded brand lists while bridging web-level phishing security with product-level review & storefront verification inside one Next.js dashboard and MV3 browser extension."],
+]
+
 LIT_PAPERS = [
-    (
-        "[1]",
-        "Zhang, Hong & Cranor (2007)",
-        "CANTINA: Content-Based Phishing Detection (WWW '07)",
-        "TF-IDF keyword extraction + search-engine domain lookup.",
-        "Fails on non-text/image-heavy phishing kits and suffers latency from external search dependency.",
-    ),
-    (
-        "[2]",
-        "Almomani et al. (2013)",
-        "Survey of Phishing Email Filtering Techniques (IEEE COMST)",
-        "Taxonomizes lexical, header, and ML filtering methods across phishing stages.",
-        "Highlights rapid decay of static signatures against zero-day obfuscated campaigns.",
-    ),
-    (
-        "[3]",
-        "Mohammad, Thabtah & McCluskey (2014)",
-        "UCI Phishing Websites / Self-Structuring NN",
-        "Defined 30 hand-crafted URL, SSL, and DOM features for phishing classification.",
-        "Small legacy dataset (~11k rows) lacks modern SaaS hosting abuse and visual brand spoofing.",
-    ),
-    (
-        "[4]",
-        "Le et al. (2018)",
-        "URLNet: Deep Learning URL Representation (arXiv)",
-        "Character- and word-level CNNs for raw URL classification without manual engineering.",
-        "URL-only paradigm cannot inspect page HTML forms or cloned login appearance.",
-    ),
-    (
-        "[5]",
-        "Sahingoz et al. (2019)",
-        "ML-Based Phishing Detection from URLs (ESWA)",
-        "Compared NLP lexical features across Random Forest and traditional ML classifiers.",
-        "Over-flags legitimate deep authentication paths (/login, /oauth) absent from training crawls.",
-    ),
-    (
-        "[6]",
-        "Le Pochat et al. (2019)",
-        "Tranco: Hardened Top Sites Ranking (NDSS '19)",
-        "Introduced manipulation-resistant Top-1M domain ranking combining Alexa/Majestic/Umbrella.",
-        "Top-1M rank alone trusts multi-tenant cloud domains (firebaseapp.com, workers.dev) abused by phishers.",
-    ),
-    (
-        "[7]",
-        "Sameen, Han & Hwang (2020)",
-        "PhishHaven: Real-Time AI Phishing URL Detector (IEEE Access)",
-        "Ensemble URL model detecting human-crafted and DeepPhish AI-generated URLs.",
-        "Operates purely on URL strings; blind when phishing kits sit on clean compromised domains.",
-    ),
-    (
-        "[8]",
-        "Opara, Wei & Chen (2020)",
-        "HTMLPhish: Deep Learning on HTML Analysis (IJCNN '20)",
-        "Character/word CNNs over raw HTML content for language-independent page classification.",
-        "Fails when target websites block automated scrapers via WAF/CAPTCHA or ship client-only JS SPAs.",
-    ),
-    (
-        "[9]",
-        "Abdelnabi, Krombholz & Fritz (2020)",
-        "VisualPhishNet: Visual Similarity Detection (ACM CCS '20)",
-        "Triplet-network visual similarity comparing page screenshots against known brand layouts.",
-        "Requires large static curated brand screenshot galleries and misses novel non-target brands.",
-    ),
-    (
-        "[10]",
-        "Lin et al. (2021) & Liu et al. (2022)",
-        "Phishpedia & PhishIntention (USENIX Security '21/'22)",
-        "Logo detection + Siamese brand matching + interactive credential-intention verification.",
-        "Computationally heavy CNN pipelines tied to fixed target brand lists rather than live web resolution.",
-    ),
-    (
-        "[11]",
-        "Prasad & Chandra (2023/2024)",
-        "PhiUSIIL Framework & Dataset (Computers & Security)",
-        "235,795-URL multimodal dataset combining URL similarity indexing and HTML/DOM features.",
-        "Contains dataset artifacts (URLSimilarityIndex, root-only www.* legitimate URLs) that inflate naive models.",
-    ),
+    ("[1]", "Zhang, Hong & Cranor (2007)", "CANTINA (WWW '07)", "TF-IDF keyword extraction + search-engine domain lookup.", "Fails on image-heavy phishing kits and external search latency."),
+    ("[2]", "Almomani et al. (2013)", "Phishing Email Survey (IEEE COMST)", "Taxonomizes lexical, header, and ML filtering across stages.", "Highlights rapid decay of static signatures against zero-day obfuscation."),
+    ("[3]", "Mohammad et al. (2014)", "UCI Phishing Websites", "30 hand-crafted URL, SSL, and DOM features.", "Small legacy dataset (~11k rows) misses SaaS hosting abuse and visual spoofing."),
+    ("[4]", "Le et al. (2018)", "URLNet (arXiv)", "Character- and word-level CNNs on raw URLs.", "URL-only model cannot inspect HTML forms or cloned login UIs."),
+    ("[5]", "Sahingoz et al. (2019)", "URL ML Phishing (ESWA)", "Compared NLP lexical features across RF & classical ML.", "Over-flags legitimate /login and /oauth endpoints absent from training crawls."),
+    ("[6]", "Le Pochat et al. (2019)", "Tranco Top-1M (NDSS '19)", "Manipulation-resistant Top-1M ranking.", "Top-1M rank alone trusts multi-tenant cloud hosts abused by attackers."),
+    ("[7]", "Sameen, Han & Hwang (2020)", "PhishHaven (IEEE Access)", "Ensemble URL detector for DeepPhish AI URLs.", "Blind when phishing kits sit on clean compromised domains."),
+    ("[8]", "Opara, Wei & Chen (2020)", "HTMLPhish (IJCNN '20)", "Char/word CNNs over raw HTML content.", "Breaks on HTTP 202/403 anti-bot WAFs and client-rendered JS SPAs."),
+    ("[9]", "Abdelnabi et al. (2020)", "VisualPhishNet (ACM CCS '20)", "Triplet-network visual similarity on screenshots.", "Requires static curated brand screenshot galleries."),
+    ("[10]", "Lin et al. (2021) / Liu et al. (2022)", "Phishpedia & PhishIntention (USENIX)", "Logo detection + Siamese matching + credential intention.", "Heavy CNN pipelines tied to fixed target brand lists."),
+    ("[11]", "Prasad & Chandra (2024)", "PhiUSIIL (Computers & Security)", "235,795-URL multimodal URL + DOM corpus.", "Embeds crawl-index leakage (URLSimilarityIndex, root-only legitimate URLs)."),
+    ("[12]", "Lundberg & Lee (2017)", "SHAP (NeurIPS '17)", "Shapley Additive exPlanations for model interpretability.", "Provides local feature attribution rather than causal proof of fraud."),
+    ("[13]", "Liu & Poesio (2025)", "Multilingual Fake Review Augmentation", "RoBERTa + synthetic augmentation on DeRev/Yelp (95.82–96.14%).", "Cross-domain transfer and generator leakage require strict controls."),
+    ("[14]", "Ignat, Xu & Mihalcea (2025)", "MAiDE-up (NAACL '25)", "20,000 hotel reviews across 10 languages (94.8% XLM-RoBERTa).", "Targets AI-authored vs human text; excludes Indian/code-mixed deceptive labels."),
+    ("[15]", "Bigdeli (2025)", "Cross-Platform Fake Reviews (IJITCS)", "Evaluated SVM (82.16%), LR (81.72%), RF (81.22%) on merged data.", "Shows simpler models beat deep nets; highlights cross-domain generalization risk."),
 ]
 
-EXISTING_VS_PHISHLENS = [
-    (
-        "Static Blocklists (Google Safe Browsing, PhishTank)",
-        "Reactive-only; newly registered zero-day phishing domains remain undetected for hours or days until reported.",
-        "Combines 4 live feeds (OpenPhish, Spamhaus DBL, SURBL, PhishStats) with ML, RDAP age, and live web verification for zero-day coverage.",
-    ),
-    (
-        "URL-Only ML Classifiers (URLNet, PhishHaven)",
-        "Blind to page content on abused cloud hosts (workers.dev, vercel.app, blogspot.com) and over-flag legitimate /login URLs.",
-        "Fuses multi-source URL ML (Lexical + Char-Ngram, 90.49% AUC 0.9609) with live DOM ML, Tranco Top-1M reputation (excluding free hosts), and official SSL/RDAP.",
-    ),
-    (
-        "HTML/DOM-Only Scanners (HTMLPhish)",
-        "Break on HTTP 202/403 anti-bot WAF/CAPTCHA pages and empty client-rendered JS SPAs (e.g., Amazon, Spotify, Reddit).",
-        "Detects WAF/CAPTCHA and JS SPA shells cleanly, skipping static DOM scoring and falling back gracefully to URL + DNSBL + RDAP + Reputation.",
-    ),
-    (
-        "Fixed-Brand Visual Tools (VisualPhishNet, Phishpedia)",
-        "Locked to pre-stored brand logo/screenshot galleries; miss regional banks/services (e.g., Zerodha, Canara Bank, .bank.in).",
-        "Queries Wikidata (P856) and DuckDuckGo live over the internet for any organization, plus Spatial OCR, QR decoding, and Headless Edge visual diffing.",
-    ),
-    (
-        "Black-Box Scanners",
-        "Return a single opaque verdict without explaining which layer flagged the site or why.",
-        "VirusTotal-style vendor grid (8-9 independent engines), ranked risk/trust signals, network/TLS/RDAP telemetry, and JSON audit export.",
-    ),
+EXISTING_VS_TRUSTLENS = [
+    ("Static Blocklists (Safe Browsing, PhishTank)", "Reactive-only; newly registered zero-day phishing domains remain undetected for hours or days.", "Combines 4 live feeds (OpenPhish, Spamhaus DBL, SURBL, PhishStats) with ML, RDAP age, and live verification."),
+    ("Unimodal URL / HTML Phishing Detectors", "Blind to SaaS-hosted phishing (workers.dev, vercel.app), or crash on WAF/CAPTCHA/JS SPAs.", "Fuses leak-free URL ML + DOM ML with graceful WAF/SPA fallback, Tranco Top-1M, and TLS/RDAP checks."),
+    ("Fixed-Brand Visual Phishing Tools", "Locked to static logo galleries; miss regional banks (.bank.in) and local e-commerce sites.", "Queries Wikidata (P856) & DuckDuckGo live for any brand, plus Spatial OCR, QR, and Headless Edge visual diff."),
+    ("Isolated Text-Only Review Filters", "Black-box labels ignore reviewer networks, PR surge campaigns, AI-prompted fluff, and fake storefronts.", "Pairs calibrated TF-IDF+LR & SHAP with AI-authorship, PR surge detection, NetworkX collusion graphs, and PhishLens storefront verification."),
+    ("Disconnected Browser Helpers", "Either check URLs without review context or scrape reviews with naive domain heuristics and HTTPS mixed-content blocks.", "Unifies Next.js dashboard + MV3 Chrome Extension with background service-worker proxy, floating Shadow-DOM copilot, and price-aware store advisor."),
 ]
 
 IEEE_REFS = [
@@ -169,6 +122,10 @@ IEEE_REFS = [
     "[10] Y. Lin et al., \"Phishpedia: A Hybrid Deep Learning Based Approach to Visually Identify Phishing Webpages,\" 30th USENIX Security Symposium, pp. 3693-3710, 2021.",
     "[11] R. Liu et al., \"Inferring Phishing Intention via Webpage Appearance and Dynamics: A Deep Vision Based Approach,\" 31st USENIX Security Symposium, pp. 3011-3028, 2022.",
     "[12] A. Prasad and S. Chandra, \"PhiUSIIL: A Diverse Security Profile Empowered Phishing URL Detection Framework Based on Similarity Index and Incremental Learning,\" Computers & Security, vol. 136, 103545, 2024.",
+    "[13] S. M. Lundberg and S.-I. Lee, \"A Unified Approach to Interpreting Model Predictions,\" Advances in Neural Information Processing Systems (NeurIPS), 2017.",
+    "[14] M. Liu and M. Poesio, \"Data Augmentation for Fake Reviews Detection in Multiple Languages and Multiple Domains,\" arXiv:2504.06917, 2025.",
+    "[15] O. Ignat, X. Xu, and R. Mihalcea, \"MAiDE-up: Multilingual Deception Detection of AI-generated Hotel Reviews,\" Findings of NAACL, pp. 1636-1653, 2025.",
+    "[16] F. Bigdeli, \"Cross-platform Fake Review Detection: A Comparative Analysis of Supervised and Deep Learning Models,\" Int. J. Inf. Technol. Comput. Sci., vol. 17, no. 3, pp. 52-60, 2025.",
 ]
 
 
@@ -192,7 +149,7 @@ def _add_docx_table(doc: Document, headers: list[str], rows: list[list[str]], co
         for p in hdr_cells[j].paragraphs:
             for r in p.runs:
                 r.bold = True
-                r.font.size = Pt(9.5)
+                r.font.size = Pt(9.2)
                 r.font.color.rgb = RGBColor(255, 255, 255)
                 r.font.name = "Times New Roman"
 
@@ -200,11 +157,11 @@ def _add_docx_table(doc: Document, headers: list[str], rows: list[list[str]], co
         cells = table.rows[i + 1].cells
         bg = "F8FAFC" if i % 2 == 1 else "FFFFFF"
         for j, val in enumerate(row_data):
-            cells[j].text = val
+            cells[j].text = str(val)
             _set_cell_shading(cells[j], bg)
             for p in cells[j].paragraphs:
                 for r in p.runs:
-                    r.font.size = Pt(9)
+                    r.font.size = Pt(8.8)
                     r.font.name = "Times New Roman"
 
     if col_widths:
@@ -226,7 +183,7 @@ def _add_body(doc: Document, text: str, bold_prefix: str | None = None) -> None:
     p = doc.add_paragraph()
     p.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
     p.paragraph_format.space_after = Pt(6)
-    p.paragraph_format.line_spacing = 1.25
+    p.paragraph_format.line_spacing = 1.22
     if bold_prefix:
         rb = p.add_run(bold_prefix)
         rb.bold = True
@@ -261,23 +218,23 @@ def _add_img_docx(doc: Document, img_path: Path, width_in: float, caption: str) 
     p_cap.alignment = WD_ALIGN_PARAGRAPH.CENTER
     rc = p_cap.add_run(caption)
     rc.italic = True
-    rc.font.size = Pt(9.5)
+    rc.font.size = Pt(9.2)
     rc.font.name = "Times New Roman"
 
 
 def build_docx() -> Path:
     doc = Document()
     for section in doc.sections:
-        section.top_margin = Inches(0.85)
-        section.bottom_margin = Inches(0.85)
-        section.left_margin = Inches(0.95)
-        section.right_margin = Inches(0.95)
+        section.top_margin = Inches(0.8)
+        section.bottom_margin = Inches(0.8)
+        section.left_margin = Inches(0.9)
+        section.right_margin = Inches(0.9)
 
     normal_style = doc.styles["Normal"]
     normal_style.font.name = "Times New Roman"
     normal_style.font.size = Pt(11)
 
-    # ---------------- 1. COVER PAGE ----------------
+    # 1. COVER PAGE
     p_col = doc.add_paragraph()
     p_col.alignment = WD_ALIGN_PARAGRAPH.CENTER
     r1 = p_col.add_run(COLLEGE.upper() + "\n")
@@ -297,376 +254,366 @@ def build_docx() -> Path:
     if logo_path.exists():
         p_logo = doc.add_paragraph()
         p_logo.alignment = WD_ALIGN_PARAGRAPH.CENTER
-        p_logo.add_run().add_picture(str(logo_path), width=Inches(1.25))
+        p_logo.add_run().add_picture(str(logo_path), width=Inches(1.15))
 
     p_course = doc.add_paragraph()
     p_course.alignment = WD_ALIGN_PARAGRAPH.CENTER
     rc = p_course.add_run(f"\n{COURSE_LINE}\n\n")
     rc.bold = True
-    rc.font.size = Pt(13)
-    rt = p_course.add_run(PROJECT_TITLE)
+    rc.font.size = Pt(12.5)
+    rt = p_course.add_run(PROJECT_TITLE + "\n")
     rt.bold = True
-    rt.font.size = Pt(17)
+    rt.font.size = Pt(16.5)
     rt.font.color.rgb = RGBColor(15, 23, 42)
+    rs = p_course.add_run(PROJECT_SUBTITLE)
+    rs.italic = True
+    rs.font.size = Pt(11.5)
+    rs.font.color.rgb = RGBColor(51, 65, 85)
 
     p_sub = doc.add_paragraph()
     p_sub.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    p_sub.add_run("\nSubmitted in partial fulfillment of the requirements for the 3rd Semester B.E. APP Project\n\n").italic = True
+    p_sub.add_run("\nSubmitted in partial fulfillment of the requirements for the B.E. Project Work (2026–27)\n").italic = True
 
     _add_docx_table(
         doc,
         ["Student Name", "USN", "Department", "Semester & Section"],
-        [[name, usn, "AIML", SEM_SEC] for name, usn in STUDENTS],
-        col_widths=[1.8, 1.5, 1.4, 1.8],
+        [list(s) for s in STUDENTS],
+        col_widths=[1.9, 1.5, 1.2, 1.9],
     )
 
     p_guide = doc.add_paragraph()
     p_guide.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    p_guide.add_run("\nUnder the Guidance of\n").italic = True
+    p_guide.add_run("Under the Guidance of\n").italic = True
     rg = p_guide.add_run("[Faculty Guide Name]\n")
     rg.bold = True
     rg.font.size = Pt(12)
-    p_guide.add_run("[Designation], Department of Machine Learning\nB.M.S. College of Engineering, Bengaluru\nDecember 2026")
+    p_guide.add_run("[Designation], Department of Machine Learning\nB.M.S. College of Engineering, Bengaluru — December 2026")
     doc.add_page_break()
 
-    # ---------------- 2. CERTIFICATE ----------------
+    # 2. CERTIFICATE & ACKNOWLEDGEMENT
     _add_heading(doc, "CERTIFICATE", level=1)
     if logo_path.exists():
         p_l2 = doc.add_paragraph()
         p_l2.alignment = WD_ALIGN_PARAGRAPH.CENTER
-        p_l2.add_run().add_picture(str(logo_path), width=Inches(0.95))
+        p_l2.add_run().add_picture(str(logo_path), width=Inches(0.9))
     _add_body(
         doc,
-        f"This is to certify that the Application Development (APP) project work entitled "
-        f"\"{PROJECT_TITLE}\" is a bonafide work carried out by Preetham S J (1BM26AI441-T) and "
-        f"Kaushal BM (1BF25AI061), students of {SEM_SEC}, {DEPT}, {COLLEGE}, Bengaluru, "
-        f"in partial fulfillment of the academic requirements for the B.E. program during the academic year 2026-27.",
+        f"This is to certify that the unified project work entitled \"{PROJECT_TITLE} ({PROJECT_SUBTITLE})\" "
+        f"is a bonafide work carried out by Preetham S J (1BM26AI441-T), Kaushal BM (1BF25AI061), "
+        f"Aashutosh Kumar Sah (1BF25AI003), and Alok Kumar Jaiswal (1BF25AI017), students of {DEPT}, "
+        f"{COLLEGE}, Bengaluru, in partial fulfillment of the academic requirements for the B.E. program during 2026–27.",
     )
-    doc.add_paragraph("\n\n")
+    doc.add_paragraph("\n")
     _add_docx_table(
         doc,
         ["Signature of Faculty Guide", "Signature of Head of Department", "Signature of Examiner"],
         [["\n\n[Faculty Guide Name]\nDept. of Machine Learning", "\n\n[HOD Name]\nDept. of Machine Learning", "\n\nExternal / Internal Examiner"]],
         col_widths=[2.1, 2.2, 2.2],
     )
-    doc.add_page_break()
 
-    # ---------------- 3. ACKNOWLEDGEMENT ----------------
     _add_heading(doc, "ACKNOWLEDGEMENT", level=1)
     _add_body(
         doc,
-        f"We express our sincere gratitude to the Management and Principal of {COLLEGE}, Bengaluru, "
-        f"and to the Head of the {DEPT}, for providing the academic environment and computing facilities "
-        f"necessary to carry out this project.",
+        f"We express our sincere gratitude to the Management, Principal, and Head of the {DEPT} at {COLLEGE}, Bengaluru, "
+        f"for providing the academic environment and computational resources for this unified project.",
     )
     _add_body(
         doc,
-        "We extend our heartfelt thanks to our project guide, [Faculty Guide Name], for continuous encouragement, "
-        "constructive research guidance, and insistence on scientific rigor and genuine experimentation throughout "
-        "the development of PhishLens. We also thank our peers, faculty reviewers, and the open-source research "
-        "communities behind UCI PhiUSIIL, OpenPhish, Tranco, Spamhaus, SURBL, Wikidata, and Scikit-learn.",
+        "We thank our project guide, [Faculty Guide Name], for continuous guidance and emphasis on leak-free evaluation "
+        "and honest experimental reporting throughout the integration of PhishLens and ReviewShield into TrustLens. "
+        "We also acknowledge the open-source communities behind UCI PhiUSIIL, DeRev2018, MAiDE-up, OpenPhish, Tranco, "
+        "Spamhaus, SURBL, Wikidata, Scikit-learn, SHAP, NetworkX, FastAPI, and Next.js.",
     )
     doc.add_page_break()
 
-    # ---------------- 4. ABSTRACT ----------------
+    # 3. ABSTRACT & UNIFIED PROJECT PROFILE
     _add_heading(doc, "ABSTRACT", level=1)
     _add_body(
         doc,
-        "Phishing attacks increasingly bypass traditional blocklists and unimodal URL filters by abusing trusted cloud "
-        "hosting platforms (such as Cloudflare Workers, Vercel, GitHub Pages, and Framer), employing short-lived zero-day "
-        "domains, and presenting visually deceptive login or banking interfaces. This project presents PhishLens, a "
-        "VirusTotal-style multimodal phishing and visual brand-spoofing detection web application built with a FastAPI "
-        "machine-learning backend and a Next.js TypeScript frontend.",
+        "Modern digital trust threats span two coupled attack surfaces: deceptive infrastructure (zero-day phishing websites, "
+        "abused SaaS cloud hosts, QR-embedded 'quishing', and pixel-cloned login portals) and deceptive marketplace content "
+        "(paid PR-agency review surges, AI-prompted fake reviews, coordinated multi-product reviewer rings, and lookalike "
+        "e-commerce scam storefronts). Traditional tools address these in isolation—relying on reactive blocklists, single-modality "
+        "heuristics, or unverified text filters.",
     )
     _add_body(
         doc,
-        "To eliminate dataset leakage and train-serve skew common in existing academic studies, our evaluation strictly "
-        "separates unseen domains via GroupShuffleSplit, excludes dataset-construction shortcuts in the 235,795-row UCI "
-        "PhiUSIIL corpus (URLSimilarityIndex, TLDLegitimateProb, URLCharProb, IsHTTPS, and minified-HTML line counts), "
-        "and augments URL training with phishing_site_urls.csv to learn realistic deep paths. PhishLens executes eight "
-        "to nine independent detection checks concurrently: four live threat feeds/DNSBLs (OpenPhish, Spamhaus DBL, "
-        "SURBL, PhishStats), a dual-branch URL classifier (HistGradientBoosting + Character 3-5 N-gram TF-IDF achieving "
-        "90.49% accuracy and 0.9609 ROC-AUC across 30,834 unseen domains), a leak-free DOM structural classifier (99.67% "
-        "accuracy across 46,721 unseen domains), a two-stage multimodal meta-fusion classifier (99.69% accuracy), live "
-        "Tranco Top-1M and RDAP domain-age verification, dynamic Wikidata P856/DuckDuckGo brand resolution (zero hardcoded "
-        "brand lists), and a Spatial OCR + QR + headless Microsoft Edge visual diffing engine.",
+        "This report presents TrustLens, a unified full-stack AI trust platform integrating PhishLens (Multimodal Phishing & "
+        "Visual Brand-Spoofing Detection) and ReviewShield (Explainable Review Integrity, AI-Authorship, Collusion Graph & "
+        "Storefront Intelligence) behind a single FastAPI backend, Next.js 16 TypeScript web workspace, SQLite scan ledger, "
+        "and Chrome Manifest V3 browser extension with a background service-worker proxy and floating Shadow-DOM shopping copilot.",
     )
     _add_body(
         doc,
-        "End-to-end live verification across 27 diverse real-world websites (global platforms, Indian RBI .bank.in portals, "
-        "brokerages, and college domains) and 20 active OpenPhish URLs achieved 0/27 false positives and 20/20 (100%) "
-        "multi-engine phishing detection.",
+        "On the phishing pillar, domain-grouped GroupShuffleSplit evaluation (eliminating PhiUSIIL dataset shortcuts) yields "
+        "90.49% accuracy (0.9609 ROC-AUC) on 30,834 unseen multi-source URLs, 99.69% accuracy on leak-free multimodal fusion "
+        "(46,721 unseen domains), 0/27 false positives on live sites, and 20/20 detection on live OpenPhish URLs. On the review "
+        "integrity pillar, a calibrated TF-IDF (1–2 n-grams) + Logistic Regression pipeline trained on DeRev2018 (1,552 reviews) "
+        "achieves 95.18% accuracy (98.61% precision, 94.98% F1, 98.82% ROC-AUC) on stratified splits—while honestly documenting "
+        "writer-grouped cross-validation drop to 73.26%—augmented with SHAP token attributions, AI-authorship scoring, NetworkX "
+        "bipartite collusion graphs, cosine template clustering (>= 0.72), multilingual Hindi/Kannada translation, and PhishLens-powered "
+        "storefront phishing audits.",
     )
+
+    _add_heading(doc, "Unified Project Profile & SDG Alignment", level=2)
+    _add_docx_table(doc, ["Dimension", "TrustLens Unified Specification"], SDG_PROFILE, col_widths=[1.8, 4.7])
     doc.add_page_break()
 
-    # ---------------- 5. TABLE OF CONTENTS ----------------
+    # 4. TABLE OF CONTENTS & LIST OF ABBREVIATIONS
     _add_heading(doc, "TABLE OF CONTENTS", level=1)
     toc_rows = [
-        ["1", "Introduction & Comparison with Existing Systems", "05"],
-        ["2", "Literature Survey (10 Peer-Reviewed Studies) & Research Gaps", "07"],
-        ["3", "Problem Statement", "09"],
-        ["4", "Objectives", "09"],
-        ["5", "Software and Hardware Requirements", "10"],
-        ["6", "System Design & Architecture Flowchart", "11"],
-        ["7", "Implementation & Python Concepts Used", "13"],
-        ["8", "Source Code, Output Screenshots, Results & Discussion", "15"],
-        ["9", "Conclusion & Future Enhancements", "20"],
-        ["10", "References", "21"],
+        ["1", "Introduction, SDG Alignment & Comparison with Existing Systems"],
+        ["2", "Unified Literature Survey (15 Studies) & Research Gaps"],
+        ["3", "Problem Statement, Objectives & Unified Scope"],
+        ["4", "Software, Hardware & System Requirements"],
+        ["5", "Unified System Architecture, Database Schema & Mathematical Models"],
+        ["6", "Implementation (Backend, ML, CV, Graph, Next.js & MV3 Extension)"],
+        ["7", "Benchmark Results, Ablations, Grouped Evaluation & Output Artifacts"],
+        ["8", "Software Testing & Unified Verification Matrix"],
+        ["9", "Conclusion, Responsible AI Limitations & Future Enhancements"],
+        ["10", "References"],
     ]
-    _add_docx_table(doc, ["Section", "Title", "Ref. Order"], toc_rows, col_widths=[0.9, 4.6, 1.0])
+    _add_docx_table(doc, ["Chapter", "Title"], toc_rows, col_widths=[0.9, 5.6])
+
+    _add_heading(doc, "LIST OF ABBREVIATIONS", level=1)
+    _add_docx_table(doc, ["Abbreviation", "Full Form"], [[a, b] for a, b in ABBREVIATIONS], col_widths=[1.6, 4.9])
     doc.add_page_break()
 
-    # ---------------- 6. INTRODUCTION ----------------
-    _add_heading(doc, "1. INTRODUCTION", level=1)
+    # CHAPTER 1
+    _add_heading(doc, "1. INTRODUCTION & EXISTING SYSTEMS COMPARISON", level=1)
     _add_body(
         doc,
-        "Credential phishing remains the primary initial access vector for financial fraud, corporate account compromise, "
-        "and identity theft. Modern attackers no longer rely solely on misspelled HTTP domains; instead, they deploy "
-        "automated phishing kits behind free HTTPS certificates on reputable multi-tenant infrastructure (such as "
-        "workers.dev, pages.dev, vercel.app, firebaseapp.com, and blogspot.com), embed malicious links inside QR codes "
-        "('quishing'), and clone brand login pages pixel-for-pixel.",
+        "Online users routinely confront two interconnected risks when clicking links or shopping online: (1) credential "
+        "phishing sites hosted on free HTTPS SaaS platforms (workers.dev, vercel.app, firebaseapp.com), embedded in QR codes, "
+        "or spoofing regional banking/commerce portals; and (2) deceptive e-commerce listings inflated by bulk PR-agency reviews, "
+        "LLM-generated praise templates, coordinated multi-product reviewer networks, and lookalike discount storefronts.",
     )
     _add_body(
         doc,
-        "Conventional defenses suffer from structural blind spots. Static blocklists cannot intercept brand-new domains "
-        "during the critical zero-day window immediately after launch. Unimodal URL classifiers misclassify legitimate "
-        "authentication endpoints (/login, /signin, /oauth2) while missing clean URLs hosting malicious forms. Conversely, "
-        "DOM-only scrapers fail when websites return HTTP 202/403 anti-bot WAF/CAPTCHA pages or render via client-side "
-        "JavaScript single-page applications (SPAs).",
+        "TrustLens bridges both domains in a single architecture. When a user inspects a suspicious URL or screenshot in the "
+        "Next.js dashboard or browses an Amazon, Flipkart, Myntra, Trustpilot, or Google Maps page via the Chrome extension, "
+        "PhishLens verifies the domain's lexical entropy, live DOM structure, threat feeds, RDAP age, TLS chain, and Wikidata brand "
+        "identity, while ReviewShield audits the reviews, computes SHAP explanations, detects AI-prompted text and PR surges, maps "
+        "cross-product reviewer collusion in NetworkX, and recommends verified alternative storefronts.",
     )
-    _add_body(
-        doc,
-        "PhishLens addresses these limitations through a unified, VirusTotal-inspired multi-engine architecture that "
-        "combines independent threat intelligence, domain-grouped machine learning, live internet brand verification, "
-        "and computer-vision screenshot inspection with transparent per-engine explainability.",
-    )
-
-    _add_heading(doc, "1.1 Comparison with Existing Systems, Limitations & Novelty", level=2)
+    _add_heading(doc, "1.1 Comparison with Existing Systems & Unified Novelty", level=2)
     _add_docx_table(
         doc,
-        ["Existing System / Category", "Key Limitations", "How PhishLens Addresses It (Novelty)"],
-        [[a, b, c] for a, b, c in EXISTING_VS_PHISHLENS],
-        col_widths=[1.8, 2.3, 2.4],
+        ["Existing System / Category", "Key Limitations", "How TrustLens Addresses It (Novelty)"],
+        [[a, b, c] for a, b, c in EXISTING_VS_TRUSTLENS],
+        col_widths=[1.7, 2.3, 2.5],
     )
 
-    # ---------------- 7. LITERATURE SURVEY ----------------
-    _add_heading(doc, "2. LITERATURE SURVEY & RESEARCH GAPS", level=1)
+    # CHAPTER 2
+    _add_heading(doc, "2. UNIFIED LITERATURE SURVEY & RESEARCH GAPS", level=1)
     _add_body(
         doc,
-        "A comprehensive survey of 11 foundational peer-reviewed publications (covering 10 core anti-phishing architectures "
-        "and benchmark corpora from 2007 to 2024) was conducted to identify recurring limitations and directly frame the "
-        "objectives of PhishLens.",
+        "Fifteen foundational publications spanning 2007–2025 across anti-phishing detection, explainable AI, and deceptive "
+        "review analysis were synthesized to guide TrustLens's leak-free methodology and multi-signal design.",
     )
     _add_docx_table(
         doc,
-        ["Ref", "Authors & Year", "Title / Venue", "Key Contribution", "Identified Gap / Limitation"],
+        ["Ref", "Authors & Year", "Study / Venue", "Key Contribution", "Identified Gap / Limitation"],
         [[r, ay, t, k, g] for r, ay, t, k, g in LIT_PAPERS],
-        col_widths=[0.45, 1.25, 1.55, 1.65, 1.6],
+        col_widths=[0.45, 1.25, 1.45, 1.65, 1.7],
     )
-    _add_heading(doc, "2.1 Research Gaps Synthesized from Literature", level=2)
-    _add_bullet(doc, "Gap 1 — Dataset Bias & Leakage: ", "Benchmark datasets like PhiUSIIL [11] embed crawl-index shortcuts (URLSimilarityIndex) and contain 100% root-only www.* legitimate URLs, inflating naive URL accuracies while failing on real /login paths.")
-    _add_bullet(doc, "Gap 2 — Scraper & SPA Fragility: ", "HTML-only models [8] assume static 200 OK HTML, breaking on modern HTTP 202 AWS WAF challenges, Cloudflare 403s, and React/Next.js JS SPAs.")
-    _add_bullet(doc, "Gap 3 — Static Brand Lock-In: ", "Visual approaches [9][10] rely on fixed screenshot/logo galleries, failing on regional banks, brokerages, or newly introduced banking TLDs (.bank.in).")
-    _add_bullet(doc, "Gap 4 — Lack of Multi-Engine Consensus: ", "Few academic prototypes unify live DNSBLs, threat feeds, RDAP age, ML classifiers, and visual diffing into an explainable VirusTotal-style verdict.")
+    _add_heading(doc, "2.1 Synthesized Research Gaps", level=2)
+    _add_bullet(doc, "Gap 1 — Dataset Shortcuts & Leakage: ", "PhiUSIIL [11] leaks crawl-index artifacts (URLSimilarityIndex) and root-only www.* URLs, while random review splits leak author/writer style across train and test folds [15].")
+    _add_bullet(doc, "Gap 2 — WAF/SPA & Marketplace Fragility: ", "HTML scrapers [8] fail on HTTP 202/403 anti-bot challenges and JS SPAs; review extractors break when marketplaces alter DOM selectors.")
+    _add_bullet(doc, "Gap 3 — Static Brand & Language Lock-In: ", "Visual phishing tools [9][10] depend on pre-curated logo galleries, and English-only review classifiers fail on regional Indian languages (Hindi, Kannada).")
+    _add_bullet(doc, "Gap 4 — Disconnected Trust Silos: ", "No unified prototype combines multi-engine phishing verification with explainable review NLP, AI-authorship scoring, and cross-product collusion graphs.")
 
-    # ---------------- 8. PROBLEM STATEMENT & OBJECTIVES ----------------
-    _add_heading(doc, "3. PROBLEM STATEMENT", level=1)
+    # CHAPTER 3
+    _add_heading(doc, "3. PROBLEM STATEMENT, OBJECTIVES & SCOPE", level=1)
     _add_body(
         doc,
-        "Existing phishing detection tools either rely on reactive blacklists that miss zero-day domains, operate on a "
-        "single modality (URL-only or HTML-only) vulnerable to cloud-hosting abuse and WAF blocking, or tie visual "
-        "impersonation checks to static brand galleries. Furthermore, academic ML models trained without domain-grouped "
-        "splits or leakage removal suffer high false-positive rates on genuine login portals. There is a critical need "
-        "for a genuine, explainable, multi-engine web application capable of inspecting arbitrary URLs, live webpage "
-        "structures, domain provenance, and uploaded screenshots in real time.",
+        "Problem Statement: Existing cybersecurity and consumer-trust tools operate in silos—either checking URLs/HTML with "
+        "leak-prone single-modality classifiers or flagging review text without explainability, collusion topology, or storefront "
+        "phishing awareness. Users need a unified, transparent platform that verifies both website authenticity and review "
+        "integrity in real time while reporting model boundaries and generalization limits honestly.",
     )
+    _add_heading(doc, "3.1 Core Objectives", level=2)
+    _add_bullet(doc, "Objective 1 (Leak-Free Phishing Detection): ", "Train domain-grouped URL (34 lexical + char 3–5 n-gram) and scale-invariant DOM (29 structural features) models with automatic WAF/CAPTCHA/SPA fallback.")
+    _add_bullet(doc, "Objective 2 (Live Threat Intel & Zero-Gallery Brand Guard): ", "Fuse OpenPhish, Spamhaus DBL, SURBL, PhishStats, Tranco Top-1M, RDAP, TLS, Wikidata P856 / DuckDuckGo, Spatial OCR, QR decoding, and Headless Edge visual diffing.")
+    _add_bullet(doc, "Objective 3 (Explainable Review & Collusion Intelligence): ", "Deploy calibrated TF-IDF + Logistic Regression with SHAP LinearExplainer, AI-authorship stylometry, PR surge detection, multilingual Hindi/Kannada translation, and NetworkX bipartite collusion graphs (>= 0.72 cosine similarity).")
+    _add_bullet(doc, "Objective 4 (Unified Full-Stack Delivery): ", "Unify both engines inside one FastAPI server, one 6-tab Next.js 16 dashboard, SQLite scan persistence, and one Chrome MV3 extension with a background service-worker proxy and floating Shadow-DOM copilot.")
 
-    _add_heading(doc, "4. OBJECTIVES (FRAMED FROM LITERATURE SURVEY)", level=1)
-    _add_bullet(doc, "Objective 1 (Leak-Free Multi-Source URL Modeling): ", "Design a 34-feature lexical/entropy + character 3-5 n-gram TF-IDF URL classifier trained across phishing_site_urls.csv and PhiUSIIL with domain-grouped GroupShuffleSplit validation (addressing [4][5][11]).")
-    _add_bullet(doc, "Objective 2 (Scale-Invariant DOM Inspection & Graceful Fallback): ", "Construct a 29-feature HTML/DOM classifier excluding minified-line biases and implement automatic WAF/CAPTCHA/SPA shell filtering (addressing [8][11]).")
-    _add_bullet(doc, "Objective 3 (Dynamic Internet Brand & Reputation Verification): ", "Integrate Tranco Top-1M rankings [6] (excluding free multi-tenant hosts), live RDAP age, SSL verification, 4 live threat feeds/DNSBLs, and live Wikidata P856 / DuckDuckGo brand verification without hardcoded brand dictionaries (addressing [6][9][10]).")
-    _add_bullet(doc, "Objective 4 (Screenshot OCR, QR & Headless Visual Diffing): ", "Implement Spatial Neural OCR, OpenCV QR decoding, and live headless Edge screenshot comparison to catch mismatched or forged UI screenshots (addressing [9][10]).")
-    _add_bullet(doc, "Objective 5 (VirusTotal-Style Full-Stack Web App): ", "Deliver a production-ready FastAPI + Next.js web application presenting per-engine consensus, transparent risk signals, and exportable JSON audit reports.")
-
-    # ---------------- 9. SOFTWARE & HARDWARE REQUIREMENTS ----------------
-    _add_heading(doc, "5. SOFTWARE AND HARDWARE REQUIREMENTS", level=1)
+    # CHAPTER 4
+    _add_heading(doc, "4. SOFTWARE, HARDWARE & SYSTEM REQUIREMENTS", level=1)
     _add_docx_table(
         doc,
-        ["Category", "Component / Specification", "Purpose in PhishLens"],
+        ["Layer", "Component / Specification", "Role in TrustLens"],
         [
-            ["Software (Backend)", "Python 3.14.10, FastAPI 0.166, Uvicorn 0.56", "Asynchronous REST API, concurrent engine execution, file upload handling"],
-            ["Software (ML & Data)", "Scikit-learn 1.9.1, Pandas 3.1.2, NumPy 2.5.5, Joblib", "Feature engineering, HistGBM, TF-IDF + LR, GroupShuffleSplit benchmarking"],
-            ["Software (Web & CV)", "BeautifulSoup4, lxml, httpx, certifi, tldextract, RapidOCR, OpenCV, ImageHash", "HTML DOM parsing, SSRF-guarded HTTP/TLS, OCR, QR decoding, pHash/dHash"],
-            ["Software (Frontend)", "Next.js 16.5.1, React 19.3, TypeScript 5, Tailwind CSS 4", "VirusTotal-style multi-tab dashboard, drag-and-drop scanner, benchmark views"],
-            ["Live Browser Engine", "Microsoft Edge (Headless --headless=new)", "On-demand 1280x720 live webpage capture for visual & OCR diffing"],
-            ["Hardware (Dev/Runtime)", "64-bit x86 CPU (>= 4 cores), 8 GB+ RAM, SSD, Broadband Internet", "Model training (~2 min), concurrent live API/RDAP/DNSBL lookups (<3s/scan)"],
+            ["Backend & API", "Python 3.12+, FastAPI 0.167, Uvicorn 0.56, Pydantic 2", "Unified async REST API (/api/scan, /api/reviews/*, extension aliases)"],
+            ["Phishing ML & CV", "Scikit-learn 1.10, RapidOCR (ONNX), OpenCV, ImageHash, BeautifulSoup4, httpx, certifi, tldextract", "URL/DOM feature extraction, HistGBM + TF-IDF, OCR, QR, pHash/dHash, SSRF-safe TLS/RDAP"],
+            ["Review NLP & Graph", "Scikit-learn TF-IDF + LR, SHAP, NetworkX, deep-translator, langdetect, python-whois, SQLite3", "Review classification, SHAP attribution, collusion graphs, translation, SQLite persistence"],
+            ["Unified Frontend", "Next.js 16.5.1, React 19.3, TypeScript 5, Tailwind CSS 4, Lucide Icons", "6-tab web workspace (Site Checker, Review Analyzer, Product Audit, Collusion Graph, Research, Architecture)"],
+            ["Browser Extension", "Chrome Manifest V3 (background.js, content.js Shadow-DOM, popup.js)", "On-page review/spec/price extraction, floating AI copilot, and deep PhishLens launch"],
+            ["Hardware", "64-bit x86 CPU (>= 4 cores), 8 GB+ RAM, SSD, Broadband Internet", "Concurrent live threat/DNSBL lookups (<3s) and local ML/SHAP inference"],
         ],
-        col_widths=[1.5, 2.5, 2.5],
+        col_widths=[1.3, 2.7, 2.5],
     )
 
-    # ---------------- 10. SYSTEM DESIGN / FLOWCHART ----------------
-    _add_heading(doc, "6. SYSTEM DESIGN & ARCHITECTURE FLOWCHART", level=1)
+    # CHAPTER 5
+    _add_heading(doc, "5. UNIFIED SYSTEM DESIGN & ARCHITECTURE", level=1)
     _add_body(
         doc,
-        "PhishLens follows a modular four-stage concurrent pipeline (Fig. 6.1). When a user submits a URL, webpage "
-        "screenshot, or raw HTML, a ThreadPoolExecutor dispatches independent fetches and reputation lookups in parallel "
-        "while an SSRF IP filter blocks private, loopback, and link-local addresses prior to any outbound socket call.",
+        "TrustLens unifies two concurrent analysis pipelines behind a single FastAPI gateway (Fig. 5.1). Both the Next.js "
+        "dashboard and the Chrome MV3 extension (whose background.js service worker proxies HTTPS content-script requests to "
+        "bypass browser mixed-content and Private Network Access blocks) share the same backend engines and SQLite store.",
     )
     _add_img_docx(
         doc,
         ASSETS_DIR / "system_architecture.png",
-        6.3,
-        "Fig. 6.1: PhishLens Concurrent Multi-Engine Architecture & Two-Stage Fusion Pipeline.",
+        6.4,
+        "Fig. 5.1: TrustLens Unified System Architecture integrating PhishLens and ReviewShield.",
     )
-    _add_heading(doc, "6.1 Key Mathematical Formulations", level=2)
-    _add_bullet(doc, "URL Shannon Entropy: ", "H(U) = -sum_i p(c_i) log2 p(c_i), measuring character randomness over the scheme-stripped URL string to expose DGA/random-token phishing URLs.")
-    _add_bullet(doc, "Dual-Branch URL Score: ", "P_url(U) = 0.45 * P_HistGBM(x_lex) + 0.55 * P_CharNgram(u_str), combining 34 tabular lexical features with character 3-5 n-gram TF-IDF logistic regression.")
-    _add_bullet(doc, "Two-Stage Multimodal Meta-Fusion: ", "P_multi(U, D) = sigma(w_0 + w_1 * P_url + w_2 * P_dom), trained on domain-grouped splits so multi-source URL probabilities combine cleanly with DOM structure without PhiUSIIL path-length bias.")
-    _add_bullet(doc, "Perceptual Visual Similarity: ", "S_vis = 0.45*(1 - d_pHash/64) + 0.30*(1 - d_dHash/64) + 0.25*cos(h_RGB_up, h_RGB_live), paired with OCR token Jaccard overlap.")
-
-    # ---------------- 11. IMPLEMENTATION (PYTHON CONCEPTS USED) ----------------
-    _add_heading(doc, "7. IMPLEMENTATION (PYTHON CONCEPTS USED)", level=1)
+    _add_heading(doc, "5.1 Database Design & Unified API Endpoints", level=2)
     _add_body(
         doc,
-        "The backend (d:\\APP\\backend) leverages modern Python engineering concepts across feature extraction, live "
-        "network safety, machine learning, and API orchestration:",
+        "Persistent scan telemetry is stored in backend/data/review_history.db across two normalized tables: scans (id, "
+        "product_name, product_url, total_reviews, genuine, deceptive, recommendation, scanned_at) and review_results (id, "
+        "scan_id, review_text, reviewer_name, reviewer_id, review_date, prediction, confidence), migrated idempotently via "
+        "PRAGMA table_info inspection. Key unified endpoints include POST /api/scan, GET /api/benchmarks, POST /api/reviews/predict, "
+        "POST /api/reviews/explain, POST /api/reviews/page-intelligence (backed by PhishLensEngine), POST /api/reviews/save-scan, "
+        "GET /api/reviews/collusion-graph, GET /api/reviews/scan-history, and POST /api/reviews/product-chat.",
     )
-    py_concepts = [
-        ["Concurrency (concurrent.futures.ThreadPoolExecutor)", "Executes live HTTP/DOM fetch, RDAP query, OpenPhish, Spamhaus DBL, SURBL, and PhishStats concurrently in fusion.py, cutting per-scan latency to ~1.5-3s."],
-        ["Caching & Memoization (functools.lru_cache, TTL Cache)", "Caches live Wikidata P856 / DuckDuckGo resolutions (@lru_cache(maxsize=512)) and 30-minute OpenPhish feed snapshots in internet_intel.py."],
-        ["Networking, SSL & Security (socket, ssl, ipaddress, certifi)", "Resolves DNS A-records and blocks SSRF private/loopback/link-local IPs via ipaddress.ip_address(); validates TLS certificates against certifi.where()."],
-        ["Regular Expressions & Parsing (re, urllib.parse, BeautifulSoup)", "Extracts URL tokens, strips scheme bias, parses HTML forms/scripts/links via lxml BeautifulSoup, and detects WAF/CAPTCHA/SPA shells."],
-        ["Scikit-Learn Pipelines & Ensembles", "Combines HistGradientBoostingClassifier, TfidfVectorizer(analyzer='char_wb', ngram_range=(3,5)), LogisticRegression, RandomForestClassifier, and GroupShuffleSplit."],
-        ["Computer Vision & OCR (cv2, RapidOCR, PIL, imagehash)", "Decodes QR codes (cv2.QRCodeDetector), computes Canny edge density, extracts spatial OCR address bars, and computes 64-bit pHash/dHash fingerprints."],
-        ["Subprocess Automation & Temp Sandboxing", "Launches headless Microsoft Edge inside isolated tempfile.mkdtemp() user-data directories with guaranteed shutil.rmtree cleanup in visual_verifier.py."],
-        ["FastAPI & Pydantic Type Annotations", "Async multipart form/file endpoints (UploadFile, Form, FileResponse) with strict type hints and from __future__ import annotations."],
+    _add_heading(doc, "5.2 Key Mathematical Formulations", level=2)
+    _add_bullet(doc, "URL Shannon Entropy: ", "H(U) = -sum_i p(c_i) log2 p(c_i) over the scheme-free URL string.")
+    _add_bullet(doc, "Dual-Branch URL Score: ", "P_url(U) = 0.45 * P_HistGBM(x_lex) + 0.55 * P_CharNgram(u_str).")
+    _add_bullet(doc, "Multimodal Meta-Fusion: ", "P_multi(U, D) = sigma(w_0 + w_1 * P_url + w_2 * P_dom) on domain-grouped splits.")
+    _add_bullet(doc, "Visual Similarity: ", "S_vis = 0.45*(1 - d_pHash/64) + 0.30*(1 - d_dHash/64) + 0.25*cos(h_RGB_up, h_RGB_live).")
+    _add_bullet(doc, "Review Template Cosine Similarity: ", "sim(A, B) = (A · B) / (||A|| * ||B||) over 10,000-dim TF-IDF vectors (flagged at >= 0.72).")
+    _add_bullet(doc, "Adjusted True Rating: ", "R_adj = max(1.0, R_disp * (0.55 + 0.45 * (N_genuine / N_total))).")
+
+    # CHAPTER 6
+    _add_heading(doc, "6. IMPLEMENTATION SUMMARY", level=1)
+    impl_rows = [
+        ["backend/app/ml/fusion.py", "PhishLensEngine: ThreadPoolExecutor parallel threat intel, URL/DOM ML, redirect re-scoring, adaptive fusion."],
+        ["backend/app/ml/review_engine.py", "ReviewShieldEngine: Calibrated TF-IDF+LR, SHAP LinearExplainer, AI-authorship, NetworkX collusion graph, PhishLens storefront guard."],
+        ["backend/app/routers/reviews.py", "Exposes canonical /api/reviews/* routes plus Chrome extension compatibility aliases."],
+        ["backend/app/services/*", "internet_intel.py (Tranco/OpenPhish/DNSBLs/Wikidata), live_fetcher.py (SSRF/TLS/RDAP), visual_verifier.py, review_database.py."],
+        ["frontend/src/components/*", "ScannerPanel, ReviewAnalyzerPanel (SHAP), ProductAuditPanel (PhishLens + Store Advisor), CollusionGraphPanel (SVG topology), BenchmarkDashboard."],
+        ["extension/*", "MV3 manifest.json, background.js proxy, content.js floating Shadow-DOM copilot + multi-site extractors, popup.html/js."],
     ]
-    _add_docx_table(doc, ["Python Concept / Module", "Application in PhishLens"], py_concepts, col_widths=[2.4, 4.1])
+    _add_docx_table(doc, ["Module / Directory", "Responsibilities in TrustLens"], impl_rows, col_widths=[2.3, 4.2])
 
-    # ---------------- 12. SOURCE CODE, OUTPUT SCREENSHOTS, RESULTS & DISCUSSION ----------------
-    _add_heading(doc, "8. SOURCE CODE, OUTPUT SCREENSHOTS, RESULTS AND DISCUSSION", level=1)
-    _add_heading(doc, "8.1 Key Source Code Snippet (Adaptive Multi-Engine Analysis)", level=2)
-    p_code = doc.add_paragraph()
-    p_code.paragraph_format.left_indent = Inches(0.25)
-    rc = p_code.add_run(
-        "# Excerpt from backend/app/ml/fusion.py — Parallel Threat Intel + Adaptive Fusion\n"
-        "with ThreadPoolExecutor(max_workers=6) as pool:\n"
-        "    fut_page = None if html_source else pool.submit(fetch_live_page, norm_url)\n"
-        "    fut_rdap = pool.submit(inspect_domain_rdap, reg_dom_init)\n"
-        "    fut_op = pool.submit(check_live_openphish, norm_url)\n"
-        "    fut_spamhaus = pool.submit(check_spamhaus_dbl, reg_dom_init)\n"
-        "    fut_surbl = pool.submit(check_surbl, reg_dom_init)\n"
-        "    fut_pstats = pool.submit(check_phishstats_api, reg_dom_init, norm_url)"
-    )
-    rc.font.name = "Consolas"
-    rc.font.size = Pt(8.8)
-
-    _add_heading(doc, "8.2 Quantitative Benchmark Results & Discussion", level=2)
+    # CHAPTER 7
+    _add_heading(doc, "7. BENCHMARK RESULTS, ABLATIONS & OUTPUTS", level=1)
     ta = METRICS["track_a_results"]
     tb = METRICS["track_b_results"]
 
+    _add_heading(doc, "7.1 PhishLens Evaluation (Leak-Free Domain-Grouped Splits)", level=2)
     _add_body(
         doc,
-        "All evaluations were conducted using domain-grouped 80/20 splits (GroupShuffleSplit on registered eTLD+1 "
-        "domain) so zero domains overlap between training and testing sets. Table 8.1 shows Track A (172,512 deduplicated "
-        "URLs from phishing_site_urls.csv + PhiUSIIL; 30,834 unseen test domains). Table 8.2 shows Track B modality "
-        "ablation on PhiUSIIL (46,721 unseen domains) after removing dataset shortcuts (URLSimilarityIndex, TLDLegitimateProb, "
-        "URLCharProb, IsHTTPS, LineOfCode, LargestLineLength).",
+        "Track A evaluates 172,512 deduplicated URLs (30,834 unseen test domains via GroupShuffleSplit). Track B evaluates "
+        "46,721 unseen PhiUSIIL domains after removing dataset-construction shortcuts. On 152 unseen live OpenPhish URLs, "
+        "PhishLens-URL achieved 88.16% recall (vs 23.03% heuristics). Live end-to-end verification across 27 real websites "
+        "and 20 active OpenPhish URLs achieved 0/27 false positives and 20/20 (100%) phishing detection.",
     )
     _add_docx_table(
         doc,
         ["Track A Model (Unseen Domains)", "Accuracy", "Precision", "Recall", "F1-Score", "ROC-AUC", "FPR"],
-        [
-            [k, f"{v['accuracy']*100:.2f}%", f"{v['precision']*100:.2f}%", f"{v['recall']*100:.2f}%", f"{v['f1']*100:.2f}%", f"{v['roc_auc']:.4f}", f"{v['fpr']*100:.2f}%"]
-            for k, v in ta.items()
-        ],
+        [[k, f"{v['accuracy']*100:.2f}%", f"{v['precision']*100:.2f}%", f"{v['recall']*100:.2f}%", f"{v['f1']*100:.2f}%", f"{v['roc_auc']:.4f}", f"{v['fpr']*100:.2f}%"] for k, v in ta.items()],
         col_widths=[2.3, 0.7, 0.7, 0.7, 0.7, 0.75, 0.65],
     )
     _add_docx_table(
         doc,
         ["Track B Modality Ablation", "Accuracy", "Precision", "Recall", "F1-Score", "ROC-AUC", "FPR"],
-        [
-            [k, f"{v['accuracy']*100:.2f}%", f"{v['precision']*100:.2f}%", f"{v['recall']*100:.2f}%", f"{v['f1']*100:.2f}%", f"{v['roc_auc']:.4f}", f"{v['fpr']*100:.2f}%"]
-            for k, v in tb.items()
-        ],
+        [[k, f"{v['accuracy']*100:.2f}%", f"{v['precision']*100:.2f}%", f"{v['recall']*100:.2f}%", f"{v['f1']*100:.2f}%", f"{v['roc_auc']:.4f}", f"{v['fpr']*100:.2f}%"] for k, v in tb.items()],
         col_widths=[2.3, 0.7, 0.7, 0.7, 0.7, 0.75, 0.65],
     )
 
+    _add_heading(doc, "7.2 ReviewShield Evaluation (DeRev2018 & Generalization Analysis)", level=2)
     _add_body(
         doc,
-        "On 152 strictly unseen live OpenPhish URLs evaluated in URL-only mode, PhishLens-URL achieved 88.16% recall "
-        "versus 23.03% for static heuristic rules. During real-world live multi-engine testing across 27 diverse websites "
-        "(including Amazon India, Flipkart, Reddit, Spotify, Onlinesbi.sbi, ICICI Bank, HDFC Bank, Zerodha, Paytm, IRCTC, "
-        "BMSCE, GitHub, Google Accounts, and Netflix India) and 20 active OpenPhish URLs, the complete multi-engine "
-        "pipeline achieved 27/27 (0% false positive rate) on legitimate sites and 20/20 (100%) phishing detection (3/8 to 6/8 "
-        "engines flagging each phishing site).",
+        "Supervised review classification was evaluated on 1,552 balanced English reviews from DeRev2018 (776 deceptive, 776 genuine; "
+        "80/20 stratified split, N = 311 test samples). TF-IDF (1–2 n-grams, 10,000 features) + Logistic Regression achieved 95.18% "
+        "accuracy (98.61% precision, 91.61% recall, 94.98% F1, 98.82% ROC-AUC; CM: 154 true deceptive, 2 false genuine, 13 false "
+        "deceptive, 142 true genuine). Crucially, grouped cross-validation revealed that while author-grouped folds stayed at 95.36% "
+        "accuracy, writer-grouped folds dropped to 73.26% accuracy (40.64% F1)—demonstrating why ReviewShield signals must act as "
+        "explainable screening aids alongside collusion graphs and PhishLens storefront checks rather than sole proof of fraud.",
+    )
+    _add_docx_table(
+        doc,
+        ["ReviewShield Experiment / Split", "Accuracy", "Precision", "Recall", "F1-Score", "ROC-AUC", "Key Finding"],
+        [
+            ["TF-IDF + Logistic Regression (Selected)", "95.18%", "98.61%", "91.61%", "94.98%", "98.82%", "Best overall F1 & accuracy"],
+            ["TF-IDF + Linear SVM", "94.53%", "96.00%", "92.90%", "94.43%", "98.92%", "Slightly higher AUC, lower F1"],
+            ["TF-IDF + Random Forest", "92.60%", "97.14%", "87.74%", "92.20%", "97.45%", "Lower recall on sparse TF-IDF"],
+            ["Rating-Only LR Baseline", "66.88%", "60.08%", "100.00%", "75.06%", "—", "5-star shortcut skew exposed"],
+            ["Text + Rating / Text + Similarity", "94.21% / 94.53%", "92.02% / 98.59%", "96.77% / 90.32%", "94.34% / 94.28%", "99.25% / 97.80%", "Extra features did not beat text-only"],
+            ["StratifiedGroupKFold (Author / Writer)", "95.36% / 73.26%", "98.49% / 60.43%", "92.15% / 38.13%", "95.16% / 40.64%", "99.19% / 78.69%", "Writer-group drop requires human oversight"],
+        ],
+        col_widths=[1.85, 0.75, 0.75, 0.75, 0.75, 0.75, 1.0],
     )
 
-    _add_img_docx(doc, REPORTS_DIR / "track_a_url_comparison.png", 5.4, "Fig. 8.1: Track A Multi-Source URL Classifier Comparison (30,834 unseen test URLs).")
-    _add_img_docx(doc, REPORTS_DIR / "track_b_ablation.png", 5.4, "Fig. 8.2: Track B Leak-Free Modality Ablation (46,721 unseen domains).")
-    _add_img_docx(doc, REPORTS_DIR / "roc_curve.png", 5.0, "Fig. 8.3: ROC Curve Comparison across Track A URL Classifiers.")
-    _add_img_docx(doc, REPORTS_DIR / "feature_importance.png", 5.2, "Fig. 8.4: Top 12 Predictive Features in PhishLens Multimodal Classifier.")
+    _add_img_docx(doc, REPORTS_DIR / "track_a_url_comparison.png", 5.2, "Fig. 7.1: PhishLens Track A Unseen-Domain URL Classifier Comparison.")
+    _add_img_docx(doc, REPORTS_DIR / "track_b_ablation.png", 5.2, "Fig. 7.2: PhishLens Track B Leak-Free Modality Ablation.")
+    _add_img_docx(doc, REPORTS_DIR / "reviewshield_benchmarks.png", 5.8, "Fig. 7.3: ReviewShield DeRev2018 Model Comparison, Writer-Group Split & Confusion Matrix.")
+    _add_img_docx(doc, ASSETS_DIR / "ss_github_legit.png", 5.8, "Fig. 7.4: Live PhishLens Verification of GitHub Login (0/8 Flagged, LEGITIMATE).")
+    _add_img_docx(doc, ASSETS_DIR / "ss_phishing.png", 5.8, "Fig. 7.5: Live OpenPhish Phishing Detection (5/8 Flagged, PHISHING, Risk 96/100).")
 
-    _add_heading(doc, "8.3 Application Output Screenshots", level=2)
-    _add_img_docx(doc, ASSETS_DIR / "ss_github_legit.png", 6.0, "Fig. 8.5: Live Multi-Engine Verification of GitHub Login (0/8 Flagged, LEGITIMATE, Risk 1/100).")
-    _add_img_docx(doc, ASSETS_DIR / "ss_phishing.png", 6.0, "Fig. 8.6: Live OpenPhish Phishing Detection (5/8 Flagged, PHISHING, Risk 96/100).")
-    _add_img_docx(doc, ASSETS_DIR / "ss_benchmarks.png", 6.0, "Fig. 8.7: Built-in Research Benchmarks & Leak-Free Ablation Dashboard.")
-    _add_img_docx(doc, ASSETS_DIR / "ss_how_it_works.png", 6.0, "Fig. 8.8: System Architecture & Existing-Systems Comparison Tab.")
-
-    # ---------------- 13. CONCLUSION & FUTURE ENHANCEMENTS ----------------
-    _add_heading(doc, "9. CONCLUSION & FUTURE ENHANCEMENTS", level=1)
-    _add_heading(doc, "9.1 Conclusion", level=2)
+    # CHAPTER 8
+    _add_heading(doc, "8. SOFTWARE TESTING & UNIFIED VERIFICATION", level=1)
     _add_body(
         doc,
-        "PhishLens demonstrates that combining leak-free URL and DOM machine learning with live threat feeds, DNSBLs, "
-        "Tranco Top-1M domain reputation, RDAP domain age, Wikidata live brand verification, and headless visual/OCR "
-        "screenshot diffing overcomes the single-point failures of existing anti-phishing systems. Honest, domain-grouped "
-        "testing exposed and eliminated real-world failure modes—such as dataset label noise, AWS WAF HTTP-202 challenges, "
-        "client-only JS SPAs, and RBI .bank.in banking suffixes—producing a practical, transparent, VirusTotal-style "
-        "application ready for everyday security verification.",
+        "Automated verification was executed across both the FastAPI backend and the Next.js frontend + MV3 extension after "
+        "integration: pytest (backend/tests/test_phishlens.py and test_unified_reviewshield.py) passed 7/7 end-to-end tests "
+        "(URL/DOM features, live Tranco + Wikidata P856 brand resolution, OCR/SSRF guards, /api/scan, /api/reviews/predict, "
+        "/api/reviews/explain, PhishLens-backed storefront intelligence, and SQLite scan-history/collusion-graph endpoints); "
+        "ESLint passed with 0 errors; Next.js 16.5.1 production build succeeded; and Node syntax checks passed on background.js, "
+        "content.js, and popup.js.",
     )
-    _add_heading(doc, "9.2 Future Enhancements", level=2)
-    _add_bullet(doc, "Browser Extension (Manifest V3): ", "Integrate lightweight real-time pre-navigation warnings in Chrome/Edge/Brave backed by the PhishLens FastAPI engine.")
-    _add_bullet(doc, "Multimodal Vision-Language Fine-Tuning: ", "Train a lightweight vision transformer or Siamese UI encoder directly on crawled phishing-kit screenshots for zero-URL visual clone detection.")
-    _add_bullet(doc, "Email Header & SPF/DKIM/DMARC Analyzer: ", "Extend ingestion to raw .eml files to inspect sender authentication alongside embedded links and QR attachments.")
 
-    # ---------------- 14. REFERENCES ----------------
+    # CHAPTER 9 & 10
+    _add_heading(doc, "9. CONCLUSION, LIMITATIONS & FUTURE ENHANCEMENTS", level=1)
+    _add_body(
+        doc,
+        "TrustLens demonstrates how web-level cybersecurity (PhishLens) and marketplace review integrity (ReviewShield) reinforce "
+        "one another inside a single, explainable full-stack architecture. By enforcing domain-grouped phishing evaluation, "
+        "transparently reporting writer-grouped NLP drops, eliminating HTTPS mixed-content blocks via an MV3 background proxy, and "
+        "grounding storefront checks in live Tranco/OpenPhish/Wikidata signals, TrustLens provides practical end-to-end protection "
+        "for everyday browsing and online shopping.",
+    )
+    _add_bullet(doc, "Responsible Use & Limitations: ", "Review predictions and SHAP attributions are screening aids—not proof of reviewer intent; supervised DeRev2018 training covers English book reviews, while live marketplace extraction depends on page DOM selectors.")
+    _add_bullet(doc, "Future Enhancements: ", "Collect multi-category labelled Indian-language & code-mixed review benchmarks; fine-tune vision-language UI clone detectors; and add .eml email header SPF/DKIM/DMARC inspection.")
+
     _add_heading(doc, "10. REFERENCES", level=1)
     for ref in IEEE_REFS:
         p = doc.add_paragraph(ref)
         p.paragraph_format.space_after = Pt(4)
         for r in p.runs:
             r.font.name = "Times New Roman"
-            r.font.size = Pt(10)
+            r.font.size = Pt(9.5)
 
-    out_docx = DOCS_DIR / "PhishLens_Project_Report.docx"
+    out_docx = DOCS_DIR / "TrustLens_Unified_Project_Report.docx"
     doc.save(str(out_docx))
     print("Generated DOCX:", out_docx)
     return out_docx
 
 
 def build_pdf() -> Path:
-    """Generate clean, matching printable PDF report via ReportLab."""
-    out_pdf = DOCS_DIR / "PhishLens_Project_Report.pdf"
+    out_pdf = DOCS_DIR / "TrustLens_Unified_Project_Report.pdf"
     doc = SimpleDocTemplate(
         str(out_pdf),
         pagesize=A4,
-        leftMargin=0.75 * inch,
-        rightMargin=0.75 * inch,
-        topMargin=0.75 * inch,
-        bottomMargin=0.75 * inch,
+        leftMargin=0.7 * inch,
+        rightMargin=0.7 * inch,
+        topMargin=0.7 * inch,
+        bottomMargin=0.7 * inch,
     )
     styles = getSampleStyleSheet()
     s_center = ParagraphStyle("c", parent=styles["Normal"], alignment=TA_CENTER, fontName="Times-Roman", fontSize=11, leading=15)
-    s_title = ParagraphStyle("t", parent=styles["Normal"], alignment=TA_CENTER, fontName="Times-Bold", fontSize=17, leading=22, textColor=rl_colors.HexColor("#0f172a"))
-    s_h1 = ParagraphStyle("h1", parent=styles["Heading1"], fontName="Times-Bold", fontSize=14, leading=18, textColor=rl_colors.HexColor("#1e3a8a"), spaceBefore=10, spaceAfter=6, keepWithNext=True)
-    s_h2 = ParagraphStyle("h2", parent=styles["Heading2"], fontName="Times-Bold", fontSize=11.5, leading=15, textColor=rl_colors.HexColor("#0f172a"), spaceBefore=8, spaceAfter=4, keepWithNext=True)
-    s_body = ParagraphStyle("b", parent=styles["Normal"], alignment=TA_JUSTIFY, fontName="Times-Roman", fontSize=10.5, leading=14.5, spaceAfter=6)
-    s_ref = ParagraphStyle("ref", parent=styles["Normal"], alignment=TA_LEFT, fontName="Times-Roman", fontSize=9.3, leading=13, spaceAfter=4, leftIndent=18, firstLineIndent=-18)
-    s_cell = ParagraphStyle("cell", parent=styles["Normal"], alignment=TA_LEFT, fontName="Times-Roman", fontSize=8.3, leading=11)
-    s_cell_hdr = ParagraphStyle("chdr", parent=styles["Normal"], alignment=TA_LEFT, fontName="Times-Bold", fontSize=8.5, leading=11, textColor=rl_colors.white)
-    s_code = ParagraphStyle("code", parent=styles["Normal"], fontName="Courier", fontSize=7.8, leading=10.5, backColor=rl_colors.HexColor("#f1f5f9"), leftIndent=10, rightIndent=10, spaceBefore=4, spaceAfter=8)
-    s_cap = ParagraphStyle("cap", parent=styles["Normal"], alignment=TA_CENTER, fontName="Times-Italic", fontSize=9, leading=12, spaceAfter=8)
+    s_title = ParagraphStyle("t", parent=styles["Normal"], alignment=TA_CENTER, fontName="Times-Bold", fontSize=16.5, leading=21, textColor=rl_colors.HexColor("#0f172a"))
+    s_sub = ParagraphStyle("sub", parent=styles["Normal"], alignment=TA_CENTER, fontName="Times-Italic", fontSize=11, leading=15, textColor=rl_colors.HexColor("#334155"))
+    s_h1 = ParagraphStyle("h1", parent=styles["Heading1"], fontName="Times-Bold", fontSize=13.5, leading=17, textColor=rl_colors.HexColor("#1e3a8a"), spaceBefore=10, spaceAfter=6, keepWithNext=True)
+    s_h2 = ParagraphStyle("h2", parent=styles["Heading2"], fontName="Times-Bold", fontSize=11.2, leading=15, textColor=rl_colors.HexColor("#0f172a"), spaceBefore=8, spaceAfter=4, keepWithNext=True)
+    s_body = ParagraphStyle("b", parent=styles["Normal"], alignment=TA_JUSTIFY, fontName="Times-Roman", fontSize=10.2, leading=14.2, spaceAfter=6)
+    s_ref = ParagraphStyle("ref", parent=styles["Normal"], alignment=TA_LEFT, fontName="Times-Roman", fontSize=9.0, leading=12.5, spaceAfter=4, leftIndent=18, firstLineIndent=-18)
+    s_cell = ParagraphStyle("cell", parent=styles["Normal"], alignment=TA_LEFT, fontName="Times-Roman", fontSize=8.1, leading=10.8)
+    s_cell_hdr = ParagraphStyle("chdr", parent=styles["Normal"], alignment=TA_LEFT, fontName="Times-Bold", fontSize=8.3, leading=11, textColor=rl_colors.white)
+    s_cap = ParagraphStyle("cap", parent=styles["Normal"], alignment=TA_CENTER, fontName="Times-Italic", fontSize=8.8, leading=11.5, spaceAfter=8)
 
     def make_table(headers, rows, col_widths):
         data = [[Paragraph(h, s_cell_hdr) for h in headers]]
@@ -685,7 +632,6 @@ def build_pdf() -> Path:
 
     def add_img(story, path: Path, width_in: float, cap: str):
         if path.exists():
-            from PIL import Image as PILImage
             with PILImage.open(path) as im:
                 w_px, h_px = im.size
             h_in = width_in * (h_px / max(w_px, 1))
@@ -696,110 +642,108 @@ def build_pdf() -> Path:
     story = []
     # Cover Page
     story.append(Paragraph(f"<b>{COLLEGE.upper()}</b><br/><i>{SUB_INST}</i><br/><b>{DEPT}</b><br/>(UG Program: B.E. in Artificial Intelligence and Machine Learning)", s_center))
-    story.append(Spacer(1, 0.25 * inch))
+    story.append(Spacer(1, 0.2 * inch))
     if (ASSETS_DIR / "bmsce_logo.png").exists():
-        logo_img = RLImage(str(ASSETS_DIR / "bmsce_logo.png"), width=1.25 * inch, height=1.25 * inch)
+        logo_img = RLImage(str(ASSETS_DIR / "bmsce_logo.png"), width=1.15 * inch, height=1.15 * inch)
         logo_img.hAlign = "CENTER"
         story.append(logo_img)
-    story.append(Spacer(1, 0.25 * inch))
+    story.append(Spacer(1, 0.2 * inch))
     story.append(Paragraph(f"<b>{COURSE_LINE}</b>", s_center))
-    story.append(Spacer(1, 0.15 * inch))
+    story.append(Spacer(1, 0.12 * inch))
     story.append(Paragraph(PROJECT_TITLE, s_title))
-    story.append(Spacer(1, 0.3 * inch))
-    story.append(make_table(["Student Name", "USN", "Department", "Semester & Section"], [[n, u, "AIML", SEM_SEC] for n, u in STUDENTS], [1.7, 1.5, 1.2, 1.8]))
-    story.append(Spacer(1, 0.4 * inch))
+    story.append(Spacer(1, 0.08 * inch))
+    story.append(Paragraph(PROJECT_SUBTITLE, s_sub))
+    story.append(Spacer(1, 0.25 * inch))
+    story.append(make_table(["Student Name", "USN", "Department", "Semester & Section"], [list(s) for s in STUDENTS], [1.85, 1.5, 1.15, 1.8]))
+    story.append(Spacer(1, 0.35 * inch))
     story.append(Paragraph("<i>Under the Guidance of</i><br/><b>[Faculty Guide Name]</b><br/>[Designation], Department of Machine Learning<br/>B.M.S. College of Engineering, Bengaluru — December 2026", s_center))
     story.append(PageBreak())
 
     # Certificate & Acknowledgement
     story.append(Paragraph("CERTIFICATE", s_h1))
-    story.append(Paragraph(f"This is to certify that the Application Development (APP) project work entitled \"{PROJECT_TITLE}\" is a bonafide work carried out by Preetham S J (1BM26AI441-T) and Kaushal BM (1BF25AI061), students of {SEM_SEC}, {DEPT}, {COLLEGE}, Bengaluru, during 2026-27.", s_body))
-    story.append(Spacer(1, 0.5 * inch))
-    story.append(make_table(["Faculty Guide", "Head of Department", "Examiner"], ["[Faculty Guide Name]\nDept. of Machine Learning", "[HOD Name]\nDept. of Machine Learning", "Internal / External Examiner"] if False else [["[Faculty Guide Name]\nDept. of Machine Learning", "[HOD Name]\nDept. of Machine Learning", "Internal / External Examiner"]], [2.1, 2.1, 2.1]))
-    story.append(Spacer(1, 0.4 * inch))
+    story.append(Paragraph(f"This is to certify that the unified project work entitled \"{PROJECT_TITLE} ({PROJECT_SUBTITLE})\" is a bonafide work carried out by Preetham S J (1BM26AI441-T), Kaushal BM (1BF25AI061), Aashutosh Kumar Sah (1BF25AI003), and Alok Kumar Jaiswal (1BF25AI017), students of {DEPT}, {COLLEGE}, Bengaluru, during 2026–27.", s_body))
+    story.append(Spacer(1, 0.35 * inch))
+    story.append(make_table(["Faculty Guide", "Head of Department", "Examiner"], [["[Faculty Guide Name]\nDept. of Machine Learning", "[HOD Name]\nDept. of Machine Learning", "Internal / External Examiner"]], [2.1, 2.1, 2.1]))
+    story.append(Spacer(1, 0.3 * inch))
     story.append(Paragraph("ACKNOWLEDGEMENT", s_h1))
-    story.append(Paragraph(f"We sincerely thank the Management, Principal, and Department of Machine Learning at {COLLEGE}, Bengaluru, as well as our project guide [Faculty Guide Name] for supporting this research and development.", s_body))
+    story.append(Paragraph(f"We sincerely thank the Management, Principal, and Department of Machine Learning at {COLLEGE}, Bengaluru, as well as our project guide [Faculty Guide Name] for guiding this unified integration of PhishLens and ReviewShield into TrustLens.", s_body))
     story.append(PageBreak())
 
-    # Abstract & TOC
+    # Abstract & Profile
     story.append(Paragraph("ABSTRACT", s_h1))
-    story.append(Paragraph("Phishing attacks increasingly evade blocklists and single-modality detectors by abusing legitimate cloud platforms (workers.dev, vercel.app, blogspot.com) and cloning brand login UIs. PhishLens is a VirusTotal-style multimodal phishing and visual brand-spoofing detector built with FastAPI, Scikit-learn, RapidOCR, OpenCV, Headless Edge, and Next.js. Evaluated strictly on unseen domains via GroupShuffleSplit with dataset-leakage columns removed, PhishLens achieves 90.49% accuracy (0.9609 AUC) on multi-source unseen URLs, 99.69% accuracy on leak-free multimodal fusion, 0/27 false positives across diverse live websites, and 20/20 detection on live OpenPhish URLs.", s_body))
-    story.append(Spacer(1, 0.2 * inch))
-    story.append(Paragraph("TABLE OF CONTENTS", s_h1))
-    story.append(make_table(["#", "Section"], [[str(i+1), t] for i, t in enumerate([
-        "Introduction & Comparison with Existing Systems",
-        "Literature Survey (10+ Papers) & Research Gaps",
-        "Problem Statement & Objectives",
-        "Software and Hardware Requirements",
-        "System Design & Flowchart",
-        "Implementation (Python Concepts Used)",
-        "Source Code, Output Screenshots, Results & Discussion",
-        "Conclusion & Future Enhancements",
-        "References",
-    ])], [0.6, 5.7]))
+    story.append(Paragraph("TrustLens unifies PhishLens (multimodal phishing & visual brand-spoof detection) and ReviewShield (explainable fake-review, AI-authorship, collusion-graph, and storefront intelligence) into one FastAPI backend, Next.js 16 TypeScript workspace, SQLite scan ledger, and Chrome MV3 extension with background service-worker proxy and floating Shadow-DOM copilot. On domain-grouped PhishLens benchmarks, it achieves 90.49% unseen-domain URL accuracy (0.9609 AUC), 99.69% leak-free multimodal fusion accuracy, 0/27 false positives on live websites, and 20/20 detection on live OpenPhish links. On DeRev2018 (1,552 reviews), the calibrated TF-IDF + Logistic Regression pipeline achieves 95.18% accuracy (94.98% F1, 98.82% ROC-AUC) while transparently reporting a writer-grouped drop to 73.26%, reinforced by SHAP attribution, NetworkX bipartite collusion graphs, cosine template clustering (>= 0.72), Hindi/Kannada translation, and PhishLens-backed storefront verification.", s_body))
+    story.append(Paragraph("Unified Project Profile & SDG Alignment", s_h2))
+    story.append(make_table(["Dimension", "TrustLens Unified Specification"], SDG_PROFILE, [1.7, 4.6]))
     story.append(PageBreak())
 
-    # Intro & Comparison
+    # TOC & Abbreviations
+    story.append(Paragraph("TABLE OF CONTENTS & ABBREVIATIONS", s_h1))
+    story.append(make_table(["#", "Chapter"], [
+        ["1", "Introduction, SDG Alignment & Comparison with Existing Systems"],
+        ["2", "Unified Literature Survey (15 Studies) & Research Gaps"],
+        ["3", "Problem Statement, Objectives & Unified Scope"],
+        ["4", "Software, Hardware & System Requirements"],
+        ["5", "Unified System Architecture, Database Schema & Mathematical Models"],
+        ["6", "Implementation Summary (Backend, ML/CV/Graph, Next.js & MV3 Extension)"],
+        ["7", "Benchmark Results, Ablations, Grouped Evaluation & Outputs"],
+        ["8", "Software Testing & Unified Verification Matrix"],
+        ["9", "Conclusion, Responsible AI Limitations & Future Enhancements"],
+        ["10", "IEEE References"],
+    ], [0.5, 5.8]))
+    story.append(Spacer(1, 0.15 * inch))
+    story.append(make_table(["Abbreviation", "Full Form"], [[a, b] for a, b in ABBREVIATIONS], [1.5, 4.8]))
+    story.append(PageBreak())
+
+    # Intro & Literature
     story.append(Paragraph("1. INTRODUCTION & EXISTING SYSTEMS COMPARISON", s_h1))
-    story.append(Paragraph("Traditional anti-phishing systems fail either from zero-day blocklist latency, URL-only blindness on cloud-hosted phishing kits, HTML scraper crashes on WAF/SPA pages, or rigid pre-saved brand galleries. PhishLens integrates 8-9 independent security engines concurrently with explainable per-engine verdicts.", s_body))
-    story.append(make_table(["Existing Approach", "Limitations", "PhishLens Novelty"], [[a, b, c] for a, b, c in EXISTING_VS_PHISHLENS], [1.6, 2.3, 2.4]))
+    story.append(Paragraph("Online users face coupled threats from zero-day phishing portals and manipulated marketplace reviews/scam storefronts. TrustLens integrates PhishLens's 8–9 concurrent web-security engines with ReviewShield's multilingual NLP, SHAP attribution, AI-authorship scoring, NetworkX collusion graphs, and price-aware store advisor.", s_body))
+    story.append(make_table(["Existing Approach", "Limitations", "TrustLens Novelty"], [[a, b, c] for a, b, c in EXISTING_VS_TRUSTLENS], [1.6, 2.3, 2.4]))
 
-    # Literature Survey
-    story.append(Paragraph("2. LITERATURE SURVEY & RESEARCH GAPS", s_h1))
-    story.append(make_table(["Ref", "Authors & Year", "Study / Venue", "Contribution", "Identified Gap"], [[r, ay, t, k, g] for r, ay, t, k, g in LIT_PAPERS], [0.4, 1.15, 1.45, 1.65, 1.65]))
+    story.append(Paragraph("2. UNIFIED LITERATURE SURVEY (15 STUDIES)", s_h1))
+    story.append(make_table(["Ref", "Authors & Year", "Study / Venue", "Contribution", "Identified Gap"], [[r, ay, t, k, g] for r, ay, t, k, g in LIT_PAPERS], [0.4, 1.15, 1.4, 1.65, 1.7]))
 
-    # Problem Statement & Objectives & Requirements
+    # Problem, Objectives, Requirements
     story.append(Paragraph("3. PROBLEM STATEMENT & OBJECTIVES", s_h1))
-    story.append(Paragraph("Problem Statement: Existing systems rely on reactive blocklists or leak-prone unimodal models that fail on zero-day cloud phishing, WAF/SPA pages, and novel regional brand spoofs. Our objectives framed from the survey are: (1) leak-free multi-source URL modeling (HistGBM + Char-Ngram TF-IDF); (2) scale-invariant DOM modeling with WAF/SPA fallback; (3) dynamic live Tranco + RDAP + SSL + Wikidata P856/DuckDuckGo verification without hardcoded brand lists; (4) Spatial OCR, QR, and Headless Edge visual diffing; and (5) an explainable VirusTotal-style web platform.", s_body))
-    story.append(Paragraph("4. SOFTWARE AND HARDWARE REQUIREMENTS", s_h1))
+    story.append(Paragraph("Problem Statement: Existing cybersecurity and review-moderation tools operate in disconnected silos with leak-prone datasets and brittle extractors. TrustLens delivers a unified platform combining leak-free URL/DOM/visual phishing verification with explainable review classification, collusion graph topology, and storefront safety audits.", s_body))
+    story.append(Paragraph("4. SOFTWARE & HARDWARE REQUIREMENTS", s_h1))
     story.append(make_table(["Layer", "Tools & Specs"], [
-        ["Backend & ML", "Python 3.14.10, FastAPI, Uvicorn, Scikit-learn 1.9.1, Pandas, NumPy, BeautifulSoup4, httpx, certifi, tldextract"],
-        ["Vision & Browser", "RapidOCR (ONNX), OpenCV, Pillow, ImageHash, Headless Microsoft Edge"],
-        ["Frontend", "Next.js 16.5.1, React 19.3, TypeScript 5, Tailwind CSS 4, Lucide Icons"],
-        ["Hardware", "64-bit x86 CPU (>=4 cores), 8 GB+ RAM, SSD, Broadband Internet"],
+        ["Backend & API", "Python 3.12+, FastAPI 0.167, Uvicorn 0.56, SQLite3"],
+        ["Phishing ML & CV", "Scikit-learn 1.10, RapidOCR, OpenCV, ImageHash, BeautifulSoup4, httpx, certifi, tldextract, Headless Edge"],
+        ["Review NLP & Graph", "TF-IDF + LR, SHAP LinearExplainer, NetworkX, deep-translator, langdetect, python-whois"],
+        ["Frontend & Extension", "Next.js 16.5.1, React 19.3, TypeScript 5, Tailwind CSS 4, Chrome MV3 (background.js + content.js + popup.js)"],
     ], [1.4, 4.9]))
 
-    # System Design
-    story.append(Paragraph("5. SYSTEM DESIGN & FLOWCHART", s_h1))
-    add_img(story, ASSETS_DIR / "system_architecture.png", 6.3, "Fig. 5.1: PhishLens Concurrent Multi-Engine Architecture & Adaptive Fusion.")
+    # Architecture
+    story.append(Paragraph("5. UNIFIED SYSTEM ARCHITECTURE & FORMULATIONS", s_h1))
+    add_img(story, ASSETS_DIR / "system_architecture.png", 6.4, "Fig. 5.1: TrustLens Unified Architecture (PhishLens + ReviewShield).")
+    story.append(Paragraph("6. KEY MATHEMATICAL & IMPLEMENTATION MODULES", s_h1))
+    story.append(Paragraph("PhishLens computes URL Shannon entropy H(U), dual-branch URL score P_url = 0.45*P_HistGBM + 0.55*P_CharNgram, two-stage meta-fusion P_multi, and perceptual similarity S_vis. ReviewShield computes calibrated TF-IDF+LR probabilities, cosine template similarity (>= 0.72), NetworkX bipartite degree/bridge centrality, and adjusted trust rating R_adj = max(1.0, R_disp * (0.55 + 0.45 * genuine_ratio)).", s_body))
 
-    # Python concepts
-    story.append(Paragraph("6. IMPLEMENTATION (PYTHON CONCEPTS USED)", s_h1))
-    story.append(make_table(["Python Concept", "Usage in PhishLens"], [
-        ["ThreadPoolExecutor Concurrency", "Runs live HTTP fetch, RDAP, OpenPhish, Spamhaus, SURBL, and PhishStats concurrently."],
-        ["lru_cache & TTL Caching", "Caches live Wikidata/DuckDuckGo lookups and 30-min OpenPhish feeds."],
-        ["ipaddress & certifi SSL", "Enforces SSRF public-IP validation and verifies modern CDN SSL chains."],
-        ["Scikit-learn Pipelines", "HistGBM, TfidfVectorizer Char 3-5 N-grams, LogisticRegression, GroupShuffleSplit."],
-        ["OpenCV, RapidOCR & ImageHash", "Spatial OCR address-bar extraction, QR decoding, Canny edges, pHash/dHash visual diff."],
-    ], [2.0, 4.3]))
-
-    # Results & Screenshots
-    story.append(Paragraph("7. SOURCE CODE, OUTPUT SCREENSHOTS, RESULTS & DISCUSSION", s_h1))
-    story.append(Paragraph(
-        "with ThreadPoolExecutor(max_workers=6) as pool:\n"
-        "    fut_page = pool.submit(fetch_live_page, norm_url)\n"
-        "    fut_rdap = pool.submit(inspect_domain_rdap, reg_dom)\n"
-        "    fut_op = pool.submit(check_live_openphish, norm_url)\n"
-        "    fut_sh = pool.submit(check_spamhaus_dbl, reg_dom)",
-        s_code,
-    ))
+    # Benchmarks & Visuals
+    story.append(Paragraph("7. BENCHMARK RESULTS, ABLATIONS & OUTPUTS", s_h1))
     ta = METRICS["track_a_results"]
     tb = METRICS["track_b_results"]
-    story.append(make_table(["Track A Model", "Acc", "Prec", "Rec", "F1", "AUC", "FPR"], [[k, f"{v['accuracy']*100:.2f}%", f"{v['precision']*100:.2f}%", f"{v['recall']*100:.2f}%", f"{v['f1']*100:.2f}%", f"{v['roc_auc']:.4f}", f"{v['fpr']*100:.2f}%"] for k, v in ta.items()], [2.1, 0.7, 0.7, 0.7, 0.7, 0.7, 0.7]))
-    story.append(Spacer(1, 0.1 * inch))
-    story.append(make_table(["Track B Ablation", "Acc", "Prec", "Rec", "F1", "AUC", "FPR"], [[k, f"{v['accuracy']*100:.2f}%", f"{v['precision']*100:.2f}%", f"{v['recall']*100:.2f}%", f"{v['f1']*100:.2f}%", f"{v['roc_auc']:.4f}", f"{v['fpr']*100:.2f}%"] for k, v in tb.items()], [2.1, 0.7, 0.7, 0.7, 0.7, 0.7, 0.7]))
-    story.append(Spacer(1, 0.15 * inch))
-    add_img(story, REPORTS_DIR / "track_a_url_comparison.png", 5.5, "Fig. 7.1: Track A Multi-Source URL Benchmark.")
-    add_img(story, REPORTS_DIR / "track_b_ablation.png", 5.5, "Fig. 7.2: Track B Leak-Free Modality Ablation.")
-    add_img(story, REPORTS_DIR / "roc_curve.png", 4.8, "Fig. 7.3: ROC Curve Comparison.")
-    add_img(story, ASSETS_DIR / "ss_github_legit.png", 6.0, "Fig. 7.4: Live Output — GitHub Login (0/8 Flagged, LEGITIMATE, Risk 1/100).")
-    add_img(story, ASSETS_DIR / "ss_phishing.png", 6.0, "Fig. 7.5: Live Output — Active OpenPhish Target (5/8 Flagged, PHISHING, Risk 96/100).")
-    add_img(story, ASSETS_DIR / "ss_benchmarks.png", 6.0, "Fig. 7.6: Live Research Data Dashboard.")
-    add_img(story, ASSETS_DIR / "ss_how_it_works.png", 6.0, "Fig. 7.7: System Architecture & Existing-Systems Comparison Tab.")
+    story.append(make_table(["PhishLens Track A", "Acc", "Prec", "Rec", "F1", "AUC", "FPR"], [[k, f"{v['accuracy']*100:.2f}%", f"{v['precision']*100:.2f}%", f"{v['recall']*100:.2f}%", f"{v['f1']*100:.2f}%", f"{v['roc_auc']:.4f}", f"{v['fpr']*100:.2f}%"] for k, v in ta.items()], [2.1, 0.7, 0.7, 0.7, 0.7, 0.7, 0.7]))
+    story.append(Spacer(1, 0.08 * inch))
+    story.append(make_table(["PhishLens Track B", "Acc", "Prec", "Rec", "F1", "AUC", "FPR"], [[k, f"{v['accuracy']*100:.2f}%", f"{v['precision']*100:.2f}%", f"{v['recall']*100:.2f}%", f"{v['f1']*100:.2f}%", f"{v['roc_auc']:.4f}", f"{v['fpr']*100:.2f}%"] for k, v in tb.items()], [2.1, 0.7, 0.7, 0.7, 0.7, 0.7, 0.7]))
+    story.append(Spacer(1, 0.08 * inch))
+    story.append(make_table(["ReviewShield DeRev2018", "Acc", "Prec", "Rec", "F1", "AUC"], [
+        ["TF-IDF + Logistic Regression", "95.18%", "98.61%", "91.61%", "94.98%", "98.82%"],
+        ["TF-IDF + Linear SVM", "94.53%", "96.00%", "92.90%", "94.43%", "98.92%"],
+        ["TF-IDF + Random Forest", "92.60%", "97.14%", "87.74%", "92.20%", "97.45%"],
+        ["Rating-Only LR", "66.88%", "60.08%", "100.00%", "75.06%", "—"],
+        ["Writer-Grouped CV (Honest)", "73.26%", "60.43%", "38.13%", "40.64%", "78.69%"],
+    ], [2.4, 0.75, 0.75, 0.75, 0.75, 0.9]))
+    story.append(Spacer(1, 0.12 * inch))
+    add_img(story, REPORTS_DIR / "track_a_url_comparison.png", 5.2, "Fig. 7.1: PhishLens Track A Multi-Source URL Benchmark.")
+    add_img(story, REPORTS_DIR / "track_b_ablation.png", 5.2, "Fig. 7.2: PhishLens Track B Leak-Free Modality Ablation.")
+    add_img(story, REPORTS_DIR / "reviewshield_benchmarks.png", 5.8, "Fig. 7.3: ReviewShield DeRev2018 Benchmarks, Writer-Group Split & Confusion Matrix.")
+    add_img(story, ASSETS_DIR / "ss_github_legit.png", 5.8, "Fig. 7.4: Live PhishLens Verification — GitHub Login (0/8 Flagged, LEGITIMATE).")
+    add_img(story, ASSETS_DIR / "ss_phishing.png", 5.8, "Fig. 7.5: Live OpenPhish Target Detection (5/8 Flagged, PHISHING, Risk 96/100).")
 
-    # Conclusion & References
-    story.append(Paragraph("8. CONCLUSION & FUTURE ENHANCEMENTS", s_h1))
-    story.append(Paragraph("PhishLens achieves 90.49% unseen-domain URL accuracy, 99.69% leak-free multimodal accuracy, 0/27 false positives on diverse live sites, and 20/20 detection on live OpenPhish phishing links. Future work includes a Manifest V3 browser extension, fine-tuned UI clone vision transformers, and raw .eml email SPF/DKIM/DMARC inspection.", s_body))
+    # Testing, Conclusion & References
+    story.append(Paragraph("8. TESTING, CONCLUSION & REFERENCES", s_h1))
+    story.append(Paragraph("Testing & Verification: 7/7 pytest backend integration tests (PhishLens + ReviewShield), ESLint (0 errors), Next.js 16.5.1 production build, and Node syntax checks on MV3 extension scripts all passed. Conclusion: TrustLens delivers a cohesive, explainable trust platform combining 99.69% leak-free multimodal phishing detection with 95.18% DeRev2018 review classification, SHAP explanations, collusion graphs, and real-time Chrome extension protection.", s_body))
     story.append(Paragraph("9. REFERENCES", s_h1))
     for r in IEEE_REFS:
         story.append(Paragraph(r, s_ref))

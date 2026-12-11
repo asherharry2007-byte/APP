@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from "react";
 import { BarChart3, CheckCircle2, Database, FlaskConical, ShieldAlert } from "lucide-react";
 import type { BenchmarkReport, MetricEntry } from "@/types/phishlens";
+import type { ReviewModelDiagnostics } from "@/types/reviewshield";
 
 const API_BASE =
   process.env.NEXT_PUBLIC_API_URL ?? "http://127.0.0.1:8000";
@@ -58,6 +59,7 @@ function MetricsTable({
 
 export default function BenchmarkDashboard() {
   const [report, setReport] = useState<BenchmarkReport | null>(null);
+  const [reviewDiag, setReviewDiag] = useState<ReviewModelDiagnostics | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -68,6 +70,13 @@ export default function BenchmarkDashboard() {
       })
       .then((data) => setReport(data))
       .catch(() => setError("Benchmark metrics unavailable. Ensure FastAPI backend is running."));
+
+    fetch(`${API_BASE}/api/reviews/model-diagnostics`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (data) setReviewDiag(data);
+      })
+      .catch(() => {});
   }, []);
 
   if (error) {
@@ -199,6 +208,107 @@ export default function BenchmarkDashboard() {
           ))}
         </div>
       </div>
+      {/* ReviewShield NLP Diagnostics (DeRev2018) */}
+      {reviewDiag && (
+        <div className="rounded-2xl border border-indigo-500/30 bg-slate-900/60 p-5 space-y-5">
+          <div>
+            <h3 className="text-base font-semibold text-white">
+              ReviewShield NLP Benchmark ({reviewDiag.dataset})
+            </h3>
+            <p className="text-xs text-slate-400 mt-0.5">
+              {reviewDiag.architecture} — Holdout validation (N = 286)
+            </p>
+          </div>
+
+          <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
+            {[
+              { label: "Accuracy", val: `${reviewDiag.metrics.accuracy}%` },
+              { label: "Precision", val: `${reviewDiag.metrics.precision}%` },
+              { label: "Recall", val: `${reviewDiag.metrics.recall}%` },
+              { label: "F1-Score", val: `${reviewDiag.metrics.f1_score}%` },
+              { label: "ROC-AUC", val: `${reviewDiag.metrics.roc_auc}%` },
+            ].map((m) => (
+              <div
+                key={m.label}
+                className="rounded-xl border border-slate-800 bg-slate-950/70 p-3.5"
+              >
+                <p className="text-[11px] text-slate-400 uppercase tracking-wider">
+                  {m.label}
+                </p>
+                <p className="text-xl font-bold font-mono text-indigo-300 mt-1">
+                  {m.val}
+                </p>
+              </div>
+            ))}
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+            <div className="rounded-xl border border-slate-800 bg-slate-950/70 p-4">
+              <h4 className="text-xs font-semibold text-white mb-3">
+                Holdout Confusion Matrix (N = 286)
+              </h4>
+              <div className="grid grid-cols-2 gap-2 text-center text-xs">
+                <div className="rounded-lg bg-emerald-500/15 border border-emerald-500/30 p-3">
+                  <p className="text-[10px] text-emerald-300">True Genuine</p>
+                  <p className="text-lg font-bold font-mono text-white">
+                    {reviewDiag.confusion_matrix.true_genuine}
+                  </p>
+                </div>
+                <div className="rounded-lg bg-rose-500/10 border border-rose-500/25 p-3">
+                  <p className="text-[10px] text-rose-300">False Deceptive</p>
+                  <p className="text-lg font-bold font-mono text-white">
+                    {reviewDiag.confusion_matrix.false_deceptive}
+                  </p>
+                </div>
+                <div className="rounded-lg bg-amber-500/10 border border-amber-500/25 p-3">
+                  <p className="text-[10px] text-amber-300">False Genuine</p>
+                  <p className="text-lg font-bold font-mono text-white">
+                    {reviewDiag.confusion_matrix.false_genuine}
+                  </p>
+                </div>
+                <div className="rounded-lg bg-indigo-500/15 border border-indigo-500/30 p-3">
+                  <p className="text-[10px] text-indigo-300">True Deceptive</p>
+                  <p className="text-lg font-bold font-mono text-white">
+                    {reviewDiag.confusion_matrix.true_deceptive}
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <div className="rounded-xl border border-slate-800 bg-slate-950/70 p-4">
+              <h4 className="text-xs font-semibold text-rose-300 mb-2.5">
+                Top N-Grams Pushing Deceptive (+)
+              </h4>
+              <div className="flex flex-wrap gap-1.5">
+                {reviewDiag.top_deceptive_features.map((f) => (
+                  <span
+                    key={f.feature}
+                    className="px-2 py-0.5 rounded bg-rose-500/15 border border-rose-500/30 text-[11px] font-mono text-rose-200"
+                  >
+                    {f.feature} (+{f.weight})
+                  </span>
+                ))}
+              </div>
+            </div>
+
+            <div className="rounded-xl border border-slate-800 bg-slate-950/70 p-4">
+              <h4 className="text-xs font-semibold text-emerald-300 mb-2.5">
+                Top N-Grams Pushing Genuine (-)
+              </h4>
+              <div className="flex flex-wrap gap-1.5">
+                {reviewDiag.top_genuine_features.map((f) => (
+                  <span
+                    key={f.feature}
+                    className="px-2 py-0.5 rounded bg-emerald-500/15 border border-emerald-500/30 text-[11px] font-mono text-emerald-200"
+                  >
+                    {f.feature} ({f.weight})
+                  </span>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

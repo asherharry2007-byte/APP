@@ -13,9 +13,9 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "PhishLens — Multimodal Phishing & Brand-Spoof Detector",
+  title: "PhishLens × ReviewShield — Unified Phishing & Review Trust Platform",
   description:
-    "Real-time multimodal phishing detection combining URL lexical/entropy analysis, HTML/DOM structural inspection, TLS verification, and visual screenshot verification.",
+    "Unified AI trust platform combining PhishLens multimodal phishing/brand-spoof detection with ReviewShield fake-review, AI-authorship, collusion-graph, and storefront intelligence.",
 };
 
 export default function RootLayout({

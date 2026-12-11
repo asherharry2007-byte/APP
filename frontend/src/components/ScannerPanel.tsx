@@ -67,7 +67,11 @@ function EngineStatusBadge({ status }: { status: EngineVerdict["status"] }) {
   );
 }
 
-export default function ScannerPanel() {
+export default function ScannerPanel({
+  externalScanUrl,
+}: {
+  externalScanUrl?: string | null;
+} = {}) {
   const [url, setUrl] = useState("");
   const [htmlContent, setHtmlContent] = useState("");
   const [showAdvanced, setShowAdvanced] = useState(false);
@@ -81,25 +85,6 @@ export default function ScannerPanel() {
   const [resultTab, setResultTab] = useState<ResultSubTab>("detection");
   const [samples, setSamples] = useState<SampleCases | null>(null);
   const [history, setHistory] = useState<HistoryEntry[]>([]);
-
-  useEffect(() => {
-    fetch(`${API_BASE}/api/samples`)
-      .then((r) => (r.ok ? r.json() : null))
-      .then((data) => {
-        if (data) setSamples(data);
-      })
-      .catch(() => {});
-
-    const params = new URLSearchParams(window.location.search);
-    const initialScan = params.get("scan");
-    if (initialScan) {
-      const liveParam = params.get("live") !== "false";
-      setUrl(initialScan);
-      setFetchLive(liveParam);
-      runScan(initialScan, "", liveParam);
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
 
   const handleFileChange = (file: File | null) => {
     setScreenshot(file);
@@ -173,6 +158,38 @@ export default function ScannerPanel() {
       setLoading(false);
     }
   };
+
+  useEffect(() => {
+    fetch(`${API_BASE}/api/samples`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (data) setSamples(data);
+      })
+      .catch(() => {});
+
+    const params = new URLSearchParams(window.location.search);
+    const initialScan = params.get("scan");
+    if (initialScan) {
+      const liveParam = params.get("live") !== "false";
+      queueMicrotask(() => {
+        setUrl(initialScan);
+        setFetchLive(liveParam);
+        void runScan(initialScan, "", liveParam);
+      });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  useEffect(() => {
+    if (externalScanUrl) {
+      queueMicrotask(() => {
+        setUrl(externalScanUrl);
+        setFetchLive(true);
+        void runScan(externalScanUrl, "", true);
+      });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [externalScanUrl]);
 
   const downloadReport = () => {
     if (!result) return;

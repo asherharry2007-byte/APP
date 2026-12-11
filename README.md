@@ -1,41 +1,39 @@
-# PhishLens — Multimodal Phishing & Visual Brand-Spoofing Detection Platform
+# PhishLens × ReviewShield — Unified Phishing, Brand & Review Trust Platform
 
-Full-stack VirusTotal-style phishing detector combining **URL Lexical/Entropy & Char N-Gram ML**, **Live HTML/DOM Structural Analysis** (with WAF/CAPTCHA & SPA fallback), **Live Threat Intelligence** (OpenPhish, Spamhaus DBL, SURBL, PhishStats, Tranco Top-1M, RDAP age, `certifi` TLS, and live Wikidata `P856` / DuckDuckGo brand verification), and **Screenshot Spatial OCR + QR + Headless Edge Visual Diffing**.
+Full-stack VirusTotal-style **phishing & brand-spoof detector** unified with **multilingual fake-review, AI-authorship, collusion-graph, and storefront intelligence**:
+
+- **PhishLens Multimodal Engine**: URL Lexical/Entropy & Char N-Gram ML, Live HTML/DOM Structural Analysis (with WAF/CAPTCHA & SPA fallback), Live Threat Intelligence (OpenPhish, Spamhaus DBL, SURBL, PhishStats, Tranco Top-1M, RDAP age, `certifi` TLS, Wikidata `P856` / DuckDuckGo brand verification), and Screenshot Spatial OCR + QR + Headless Edge Visual Diffing.
+- **ReviewShield AI & Store Intelligence Engine**: Calibrated DeRev2018 TF-IDF + Logistic Regression review classifier (with Hindi & Kannada auto-translation), AI-prompted authorship scorer, SHAP token-level explainability, NetworkX bipartite Product–Reviewer collusion graph, PR campaign surge detector, PhishLens-backed storefront phishing guard, cross-store price comparison, and AI shopping copilot.
+- **Unified Chrome Extension (`extension/`)**: Floating Shadow-DOM shopping copilot + popup scanner that audits reviews, detects PR surges, checks storefront safety via the unified API, and launches deep PhishLens scans.
 
 ---
 
 ## Project Structure
 
-- `backend/` — FastAPI backend, ML pipelines, live threat intelligence, and automated scripts
-  - `app/main.py` — FastAPI routes (`/api/health`, `/api/scan`, `/api/benchmarks`, `/api/reports/{filename}`, `/api/samples`)
-  - `app/features/url_features.py` — 34 scheme-free URL lexical, structural & Shannon entropy features + `.bank.in` / `.fin.in` support
-  - `app/features/dom_features.py` — 29 scale-invariant HTML/DOM structural features aligned with PhiUSIIL (excluding minified-HTML artifacts)
-  - `app/features/screenshot_ui.py` — RapidOCR spatial address-bar/body extraction, OpenCV QR decoder, urgency/credential cues & UI layout metrics
-  - `app/services/live_fetcher.py` — SSRF-guarded live HTML/TLS fetcher, WAF/SPA shell detector, and RDAP registration age inspector
-  - `app/services/internet_intel.py` — Tranco Top-1M lookup, live OpenPhish/Spamhaus/SURBL/PhishStats queries, and dynamic Wikidata `P856`/DuckDuckGo brand verification
-  - `app/services/visual_verifier.py` — Headless Microsoft Edge/Chrome capture and `pHash`/`dHash`/RGB-histogram/OCR visual consistency verifier
-  - `app/ml/fusion.py` — Concurrent `ThreadPoolExecutor` multi-engine orchestrator & adaptive verdict fusion (`PhishLensEngine`)
-  - `models/` — Pre-trained `.joblib` models (`url_model.joblib`, `dom_model.joblib`, `multimodal_model.joblib`) ready to run out of the box
-  - `data/` — Runtime lookup data (`tranco_top1m.csv`, `openphish_feed.txt`, `brand_gallery/`)
-  - `reports/` — Leak-free Track A & Track B benchmark metrics (`evaluation_metrics.json`) and evaluation charts
-  - `scripts/` — Model training/benchmarking, live system audit, and report/PPTX generators
-  - `tests/test_phishlens.py` — Unit & FastAPI end-to-end tests
-  - `requirements.txt` — Python dependencies
-- `frontend/` — Next.js 16 + React 19 + TypeScript + Tailwind CSS dashboard (`Site Checker`, `Research Data`, `How It Works`)
-- `docs/` — Project Report (`PhishLens_Project_Report.docx` / `.pdf`), Presentation (`PhishLens_Presentation.pptx`), architecture diagram, and screenshots
+- `backend/` — Unified FastAPI backend, ML pipelines, SQLite store (`review_history.db`), and tests
+  - `app/main.py` — Unified FastAPI app (`/api/health`, `/api/scan`, `/api/benchmarks`, `/api/reports/{filename}`, `/api/samples`, plus `/api/reviews/*` and Chrome extension root aliases)
+  - `app/routers/reviews.py` — ReviewShield routes (`/api/reviews/predict`, `/explain`, `/page-intelligence`, `/product-chat`, `/save-scan`, `/collusion-graph`, `/scan-history`, `/model-diagnostics`)
+  - `app/ml/fusion.py` — `PhishLensEngine` multimodal orchestrator
+  - `app/ml/review_engine.py` — `ReviewShieldEngine` (NLP, SHAP, AI-authorship, NetworkX collusion graph, PhishLens-backed storefront guard, store advisor, LLM copilot)
+  - `app/features/` — `url_features.py`, `dom_features.py`, `screenshot_ui.py`
+  - `app/services/` — `internet_intel.py`, `live_fetcher.py`, `visual_verifier.py`, `review_database.py`
+  - `models/` — Pre-trained models (`url_model.joblib`, `dom_model.joblib`, `multimodal_model.joblib`, `review_shield_model.pkl`)
+  - `data/` — Runtime data (`tranco_top1m.csv`, `openphish_feed.txt`, `brand_gallery/`, `derev_gold.csv`, `review_history.db`)
+  - `tests/` — `test_phishlens.py` and `test_unified_reviewshield.py`
+- `frontend/` — Unified Next.js 16 + React 19 + TypeScript + Tailwind CSS dashboard (`Site Checker`, `Review Analyzer`, `Product Audit`, `Collusion Graph`, `Research Data`, `How It Works`)
+- `extension/` — Chrome MV3 Extension (`manifest.json`, `popup.html/js/css`, `content.js`)
 - `start_phishlens.ps1` — One-command launcher for Windows PowerShell
 
 ---
 
-## First-Time Setup (After Cloning)
+## First-Time Setup
 
 ### Prerequisites
-- **Python 3.11+** (tested on Python 3.14)
+- **Python 3.11+**
 - **Node.js 20+** and `npm`
-- **Microsoft Edge or Google Chrome** (optional, used by headless visual diffing)
+- **Microsoft Edge or Google Chrome** (optional, for headless visual diffing and loading `extension/`)
 
 ### 1. Setup Backend (`backend/`)
-
 ```powershell
 cd backend
 python -m venv .venv
@@ -43,61 +41,48 @@ python -m venv .venv
 .\.venv\Scripts\pip.exe install -r requirements.txt
 ```
 
-*(macOS / Linux: `python3 -m venv .venv && source .venv/bin/activate && pip install -r requirements.txt`)*
-
 ### 2. Setup Frontend (`frontend/`)
-
 ```powershell
 cd frontend
 npm install
 ```
 
-*(Optional: if running backend on a custom host/port, create `frontend/.env.local` with `NEXT_PUBLIC_API_URL=http://127.0.0.1:8000`.)*
+*(Optional: set `GEMINI_API_KEY` or `GROQ_API_KEY` environment variables for external LLM answers in the extension shopping copilot; otherwise the built-in spec & review engine handles Q&A locally.)*
 
 ---
 
-## Running the App
-
-### Option A — Single Command (Windows PowerShell, from repo root)
+## Running the Unified App
 
 ```powershell
 .\start_phishlens.ps1
 ```
 
-### Option B — Two Terminals (All Platforms)
+Or in two terminals:
+1. **Backend (`http://127.0.0.1:8000`)**:
+   ```powershell
+   cd backend
+   .\.venv\Scripts\uvicorn.exe app.main:app --host 127.0.0.1 --port 8000 --reload
+   ```
+2. **Frontend (`http://localhost:3000`)**:
+   ```powershell
+   cd frontend
+   npm run dev
+   ```
 
-**Terminal 1 (Backend API at `http://127.0.0.1:8000`):**
-```bash
-cd backend
-# Windows: .\.venv\Scripts\uvicorn.exe app.main:app --host 127.0.0.1 --port 8000 --reload
-# macOS/Linux: uvicorn app.main:app --host 127.0.0.1 --port 8000 --reload
-```
-
-**Terminal 2 (Frontend UI at `http://localhost:3000`):**
-```bash
-cd frontend
-npm run dev
-```
-
-Open `http://localhost:3000` in your browser.
+### Loading the Chrome Extension
+1. Open `chrome://extensions` (or `edge://extensions`)
+2. Enable **Developer mode**
+3. Click **Load unpacked** and select the `extension/` folder
 
 ---
 
-## Tests & Re-Training
+## Tests & Verification
 
-**Run Backend Tests:**
 ```powershell
-.\backend\.venv\Scripts\pytest.exe -v backend\tests\test_phishlens.py
-```
+# Backend test suite (PhishLens + ReviewShield unified tests)
+.\backend\.venv\Scripts\python.exe -m pytest -v backend\tests\
 
-**Build Production Frontend Check:**
-```powershell
+# Production Next.js frontend build
 cd frontend
 npm run build
-```
-
-**Retrain Benchmarks (Optional):**
-Pre-trained models are already committed in `backend/models/`. Large raw CSV datasets (`PhiUSIIL_Phishing_URL_Dataset.csv` and `phishing_site_urls.csv`, >140 MB combined) are excluded via `.gitignore`; place them in `backend/data/` if re-running:
-```powershell
-.\backend\.venv\Scripts\python.exe backend\scripts\train_and_benchmark.py
 ```

@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ReviewShield</title>
+    <link rel="stylesheet" href="popup.css">
+</head>
+
+<body>
+    <div class="container">
+        <!-- HEADER -->
+        <header>
+            <div class="brand">
+                <div class="logo">🛡️</div>
+                <div>
+                    <h1>PhishLens × ReviewShield</h1>
+                    <p>Multimodal Phishing &amp; Review Guard</p>
+                </div>
+            </div>
+            <div id="siteSafetyBadge" class="status-badge">
+                <span class="dot"></span> <span id="siteSafetyText">LIVE</span>
+            </div>
+        </header>
+
+        <!-- TAB SWITCHER -->
+        <nav class="tabs">
+            <button id="tabPageScan" class="tab-btn active" type="button">
+                Page Scan
+            </button>
+            <button id="tabSingleCheck" class="tab-btn" type="button">
+                Single Review
+            </button>
+        </nav>
+
+        <!-- LOADING SPINNER -->
+        <div id="loading" class="loading hidden">
+            <div class="spinner"></div>
+            <span id="loadingText">Scanning page reviews...</span>
+        </div>
+
+        <!-- ALERT / PHISHING / COLLUSION BANNER -->
+        <div id="errorMessage" class="banner hidden"></div>
+
+        <!-- TAB 1: PAGE SCAN VIEW -->
+        <main id="pageScanView">
+            <div class="scan-toolbar">
+                <span id="sourceTag" class="source-pill">Ready to scan</span>
+                <div style="display:flex;gap:6px;align-items:center;">
+                    <button id="deepPhishBtn" class="icon-btn" title="Open Full PhishLens Multimodal Scan" type="button">
+                        🔍 PhishLens
+                    </button>
+                    <button id="extractBtn" class="scan-action-btn" type="button">
+                        ↻ Scan Page
+                    </button>
+                </div>
+            </div>
+
+            <section id="batchSection" class="batch-section hidden">
+                <!-- VERDICT & TRUE RATING CARD -->
+                <div id="verdictBanner" class="verdict-card">
+                    <div class="verdict-top">
+                        <span class="verdict-label">TRUST VERDICT</span>
+                        <button id="downloadBtn" class="icon-btn hidden" title="Download CSV" type="button">
+                            ⬇ CSV
+                        </button>
+                    </div>
+                    <div class="verdict-row">
+                        <h2 id="verdictTitle">Recommended</h2>
+                        <span id="trueRatingBadge" class="rating-pill hidden">True Rating: -- ★</span>
+                    </div>
+                    <div class="ratio-bar">
+                        <div id="batchGenuineBar" class="ratio-genuine" style="width: 100%"></div>
+                        <div id="batchDeceptiveBar" class="ratio-deceptive" style="width: 0%"></div>
+                    </div>
+                </div>
+
+                <!-- KPI PILLS -->
+                <div class="batch-stats">
+                    <div class="stat-box">
+                        <strong id="totalCount">0</strong>
+                        <span>Total</span>
+                    </div>
+                    <div class="stat-box genuine">
+                        <strong id="genuineCount">0</strong>
+                        <span>Genuine</span>
+                    </div>
+                    <div class="stat-box deceptive">
+                        <strong id="deceptiveCount">0</strong>
+                        <span>Deceptive</span>
+                    </div>
+                </div>
+
+                <!-- PROS & CONS + RECOMMENDED STORES CARD -->
+                <div id="insightsBox" class="insights-card hidden">
+                    <div class="pros-cons-grid">
+                        <div>
+                            <div class="mini-heading pro">✓ GENUINE PROS</div>
+                            <div id="prosList" class="tag-cloud"></div>
+                        </div>
+                        <div>
+                            <div class="mini-heading con">✕ GENUINE CONS</div>
+                            <div id="consList" class="tag-cloud"></div>
+                        </div>
+                    </div>
+                    <div id="burstNote" class="burst-note hidden"></div>
+
+                    <div class="stores-section">
+                        <div class="mini-heading store">🛒 BUY SAFELY ON VERIFIED STORES</div>
+                        <div id="storeLinks" class="store-grid"></div>
+                    </div>
+                </div>
+
+                <!-- FILTER BAR -->
+                <div class="filter-row">
+                    <button class="filter-chip active" data-filter="all" type="button">All</button>
+                    <button class="filter-chip" data-filter="Genuine" type="button">Genuine</button>
+                    <button class="filter-chip" data-filter="Deceptive" type="button">Deceptive</button>
+                </div>
+
+                <!-- SCROLLABLE REVIEW LIST -->
+                <div id="batchResults" class="results-list"></div>
+            </section>
+        </main>
+
+        <!-- TAB 2: SINGLE REVIEW VIEW -->
+        <main id="singleCheckView" class="hidden">
+            <label for="reviewInput">PASTE REVIEW (ENGLISH / ಕನ್ನಡ / हिन्दी)</label>
+            <textarea
+                id="reviewInput"
+                placeholder="Paste any customer review to inspect authenticity and auto-translate Kannada/Hindi..."
+            ></textarea>
+
+            <button id="analyzeBtn" class="primary-btn" type="button">
+                Analyze Review →
+            </button>
+
+            <section id="resultSection" class="result-section hidden">
+                <div id="predictionCard" class="prediction-card">
+                    <div class="pred-header">
+                        <h2 id="prediction">Genuine</h2>
+                        <span id="langBadge" class="lang-pill hidden">English</span>
+                    </div>
+                    <p id="confidence">Confidence: 0%</p>
+                </div>
+
+                <div class="probabilities">
+                    <div class="prob-item">
+                        <div class="prob-label">
+                            <span>Genuine Signal</span>
+                            <strong id="genuineProb">0%</strong>
+                        </div>
+                        <div class="progress">
+                            <div id="genuineBar" class="bar genuine-bar"></div>
+                        </div>
+                    </div>
+
+                    <div class="prob-item">
+                        <div class="prob-label">
+                            <span>Deceptive Signal</span>
+                            <strong id="deceptiveProb">0%</strong>
+                        </div>
+                        <div class="progress">
+                            <div id="deceptiveBar" class="bar deceptive-bar"></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <footer>
+            <span>PHISHLENS × REVIEWSHIELD v3.0</span>
+            <span>Multimodal Phishing · NLP · Store Advisor</span>
+        </footer>
+    </div>
+
+    <script src="popup.js"></script>
+</body>
+
+</html>

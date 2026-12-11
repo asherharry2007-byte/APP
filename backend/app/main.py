@@ -1,35 +1,49 @@
-"""FastAPI backend for PhishLens Multimodal Phishing & Brand-Spoof Detection."""
+"""Unified FastAPI backend for PhishLens & ReviewShield Trust Intelligence Platform."""
 
 from __future__ import annotations
 
 from pathlib import Path
 from typing import Optional
 
-from fastapi import FastAPI, File, Form, HTTPException, UploadFile
+from fastapi import FastAPI, File, Form, HTTPException, Request, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 
 from app.ml.fusion import PhishLensEngine
+from app.ml.review_engine import ReviewShieldEngine
+from app.routers.reviews import create_reviews_routers
 
 BACKEND_DIR = Path(__file__).resolve().parents[1]
 REPORTS_DIR = BACKEND_DIR / "reports"
 DATA_DIR = BACKEND_DIR / "data"
 
 app = FastAPI(
-    title="PhishLens Multimodal API",
-    description="Multimodal URL, DOM-Structure & Visual Brand-Spoof Phishing Detection API",
-    version="1.0.0",
+    title="PhishLens × ReviewShield Unified API",
+    description=(
+        "Unified Multimodal Phishing & Brand-Spoof Detection + "
+        "Multilingual Fake Review, AI-Authorship, Collusion Graph & Store Intelligence API"
+    ),
+    version="2.0.0",
 )
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:3000", "http://127.0.0.1:3000"],
-    allow_credentials=True,
+    allow_origins=["*"],
+    allow_credentials=False,
     allow_methods=["*"],
     allow_headers=["*"],
 )
 
+
+@app.middleware("http")
+async def add_private_network_access_header(request: Request, call_next):
+    response = await call_next(request)
+    response.headers["Access-Control-Allow-Private-Network"] = "true"
+    return response
+
+
 _engine: PhishLensEngine | None = None
+_review_engine: ReviewShieldEngine | None = None
 
 
 def get_engine() -> PhishLensEngine:
@@ -39,9 +53,20 @@ def get_engine() -> PhishLensEngine:
     return _engine
 
 
+def get_review_engine() -> ReviewShieldEngine:
+    global _review_engine
+    if _review_engine is None:
+        _review_engine = ReviewShieldEngine(phishlens_engine=get_engine())
+    return _review_engine
+
+
 @app.get("/api/health")
-def health() -> dict[str, str]:
-    return {"status": "ok", "service": "phishlens-api"}
+def health() -> dict[str, object]:
+    return {
+        "status": "ok",
+        "service": "phishlens-reviewshield-unified-api",
+        "engines": ["phishlens-multimodal", "reviewshield-nlp-collusion"],
+    }
 
 
 @app.post("/api/scan")
@@ -114,3 +139,8 @@ def get_sample_cases() -> dict:
             for i, u in enumerate(openphish_samples)
         ],
     }
+
+
+_reviews_api_router, _reviews_legacy_router = create_reviews_routers(get_review_engine)
+app.include_router(_reviews_api_router)
+app.include_router(_reviews_legacy_router)

@@ -14,12 +14,12 @@ if (-not (Test-Path (Join-Path $FrontendDir "node_modules"))) {
     exit 1
 }
 
-Write-Host "Starting PhishLens FastAPI backend on http://127.0.0.1:8000 ..." -ForegroundColor Cyan
+Write-Host "Starting PhishLens × ReviewShield FastAPI backend on http://127.0.0.1:8000 ..." -ForegroundColor Cyan
 $backendProc = Start-Process -FilePath $UvicornExe `
     -ArgumentList "app.main:app", "--host", "127.0.0.1", "--port", "8000" `
     -WorkingDirectory $BackendDir -PassThru
 
-Write-Host "Starting PhishLens Next.js frontend on http://localhost:3000 ..." -ForegroundColor Cyan
+Write-Host "Starting PhishLens × ReviewShield Next.js frontend on http://localhost:3000 ..." -ForegroundColor Cyan
 $frontendProc = Start-Process -FilePath "npm.cmd" `
     -ArgumentList "run", "dev" `
     -WorkingDirectory $FrontendDir -PassThru

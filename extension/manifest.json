@@ -1,0 +1,29 @@
+{
+  "manifest_version": 3,
+  "name": "PhishLens × ReviewShield — Unified Phishing & Review Guard",
+  "version": "3.0",
+  "description": "Unified AI assistant for multimodal phishing protection, fake review detection, PR surge alerts, price comparison, and review Q&A.",
+  "permissions": [
+    "activeTab",
+    "scripting"
+  ],
+  "host_permissions": [
+    "http://localhost:8000/*",
+    "http://127.0.0.1:8000/*",
+    "<all_urls>"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "PhishLens × ReviewShield"
+  },
+  "content_scripts": [
+    {
+      "matches": ["http://*/*", "https://*/*"],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}
